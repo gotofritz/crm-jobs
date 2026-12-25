@@ -89,8 +89,8 @@ not because there is work left.
 - WhiteNoise in the middleware directly after `SecurityMiddleware`.
 - SQLite `OPTIONS`: `journal_mode=WAL`, `synchronous=NORMAL`,
   `transaction_mode=IMMEDIATE`.
-- `poe check-deploy` runs `manage.py check --deploy --fail-level WARNING`
-  against production-shaped settings, and `poe qa` runs it, so CI fails
+- `make check-deploy` runs `manage.py check --deploy --fail-level WARNING`
+  against production-shaped settings, and `make qa` runs it, so CI fails
   on a regression.
 
 The environment variables the box has to supply, all of them read in
@@ -215,7 +215,7 @@ Machine-checkable, and worth adding to CI:
 - `systemd-analyze verify deploy/crm-jobs.service` — catches a typo in a
   directive name, which is otherwise found by a failed restart.
 - `caddy validate --config deploy/Caddyfile` — same, for the proxy.
-- `poe check-deploy`, already in `poe qa`, which is what stops a
+- `make check-deploy`, already in `make qa`, which is what stops a
   settings regression reaching the box.
 
 Checked by hand, once, and recorded:

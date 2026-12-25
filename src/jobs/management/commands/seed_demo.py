@@ -17,7 +17,7 @@ class ProductionRefusedError(CommandError):
 
 
 class Command(BaseCommand):
-    """Write the demo opportunities. `poe demo` rebuilds the database around this."""
+    """Write the demo opportunities. `make demo` rebuilds the database around this."""
 
     help = "Seed the development board with demo opportunities. Needs DEBUG on."
 

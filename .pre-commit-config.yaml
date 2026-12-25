@@ -32,7 +32,7 @@ repos:
       - id: detect-private-key
       - id: end-of-file-fixer
         # Tailwind's minified output has no trailing newline, and adding one
-        # would be undone by the next `poe css`.
+        # would be undone by the next `make css`.
         exclude: ^static/css/app\.css$
       - id: fix-byte-order-marker
       - id: mixed-line-ending
@@ -51,14 +51,14 @@ repos:
     hooks:
       - id: lint-fix
         name: lint-fix
-        entry: uv run poe lint-fix
+        entry: make lint-fix
         require_serial: true
         language: system
         pass_filenames: false
         types: [ python ]
       - id: qa
         name: qa
-        entry: uv run poe qa
+        entry: make qa
         require_serial: true
         language: system
         pass_filenames: false

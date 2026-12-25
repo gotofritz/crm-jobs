@@ -1,6 +1,6 @@
 """The demo board — a dev convenience, and the one thing that writes rows nobody asked for.
 
-`poe demo` rebuilds `demo.sqlite3` around `seed_demo`, so the rows never reach
+`make demo` rebuilds `demo.sqlite3` around `seed_demo`, so the rows never reach
 the database anyone works in. What is left to check here is that the seed builds
 a board worth looking at, that it does not stack a second one on the first, and
 that the command will not run where DEBUG is off.
@@ -60,7 +60,7 @@ def test_seeding_twice_changes_nothing() -> None:
 
 @pytest.mark.usefixtures("db")
 def test_the_command_seeds(settings: Settings) -> None:
-    """`manage.py seed_demo` is the step `poe demo` runs after rebuilding the database.
+    """`manage.py seed_demo` is the step `make demo` runs after rebuilding the database.
 
     DEBUG is off under pytest, which is the same guard the VPS trips, so this has
     to turn it on to get at the command at all.
