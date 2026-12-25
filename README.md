@@ -48,11 +48,8 @@ Archive opportunities when done — they move out of sight but stay searchable l
 git clone https://github.com/gotofritz/crm-jobs.git
 cd crm-jobs
 
-# Create virtual environment and install dependencies
-uv sync
-
-# Set up git hooks
-pre-commit install
+# Create virtual environment, install dependencies and set up git hooks
+make setup
 
 # Run migrations
 uv run python manage.py migrate
@@ -62,8 +59,8 @@ uv run python manage.py runserver
 ```
 
 The compiled stylesheet is committed, so nothing needs building to run the app.
-Editing anything in `assets/` does need a rebuild: `uv run poe css`, or
-`uv run poe dev`, which watches. Either fetches the pinned Tailwind standalone
+Editing anything in `assets/` does need a rebuild: `make css`, or
+`make dev`, which watches. Either fetches the pinned Tailwind standalone
 binary into `.tailwind/` the first time — no Node, no npm.
 
 Visit `http://localhost:8000`
@@ -71,16 +68,19 @@ Visit `http://localhost:8000`
 ### Running Tests & Checks
 
 ```bash
-uv run poe dev       # sync, migrate, then runserver with Tailwind watching
-uv run poe migrate   # apply migrations, seeding states, sources and sectors
-uv run poe css       # recompile static/css/app.css from assets/
-uv run poe export <dir>  # write the board as TSV files (see below)
-uv run poe import <dir>  # add what TSV files hold, --dry-run to preview
-uv run poe demo      # rebuild demo.sqlite3 with demo rows and serve it
-uv run poe test      # pytest
-uv run poe qa        # all checks (lint, type, test, deployment checklist)
-uv run poe check-deploy  # Django's deployment checklist on production settings
+make dev           # sync, migrate, then runserver with Tailwind watching
+make migrate       # apply migrations, seeding states, sources and sectors
+make css           # recompile static/css/app.css from assets/
+make export-tsv ARGS="<dir>"  # write the board as TSV files (see below)
+make import-tsv ARGS="<dir>"  # add what TSV files hold, --dry-run to preview
+make demo          # rebuild demo.sqlite3 with demo rows and serve it
+make test          # pytest; narrow it with ARGS="tests/jobs -k name"
+make qa            # all checks (lint, type, test with coverage, deployment checklist)
+make check-deploy  # Django's deployment checklist on production settings
 ```
+
+`make help` lists every target. The ones every Python repository shares are in
+`mk/`, kept in step by [frip](https://github.com/gotofritz/fripouille).
 
 ### Export and import
 
@@ -88,9 +88,9 @@ The board moves in and out as TSV: one file per kind of row
 (`opportunities`, `steps`, `notes`, `companies`, `contacts`, `leads`) in a directory.
 
 ```bash
-uv run poe export backups/2026-10-19
-uv run poe import backups/2026-10-19 --dry-run
-uv run poe import backups/2026-10-19
+make export-tsv ARGS="backups/2026-10-19"
+make import-tsv ARGS="backups/2026-10-19 --dry-run"
+make import-tsv ARGS="backups/2026-10-19"
 ```
 
 Import only creates: rows already on the board are skipped, never updated, and
@@ -145,7 +145,7 @@ It is applied by hand, never by CI.
    cd ..
    ```
 
-4. From the project root, run `uv run poe infra`. It runs `terraform init`,
+4. From the project root, run `make infra`. It runs `terraform init`,
    shows the plan and applies it only if you answer `yes`; anything else is
    a dry run.
 
@@ -161,7 +161,7 @@ provider version.
 
 ### Changes later
 
-Edit the `.tf` files, then `uv run poe infra`. A plan with no edits shows
+Edit the `.tf` files, then `make infra`. A plan with no edits shows
 drift, for example a setting changed in the GitHub UI. A ruleset made by
 hand in the UI sits beside the managed one and both apply, so delete it once
 `protect-main` is in place.

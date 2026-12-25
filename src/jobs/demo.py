@@ -3,8 +3,8 @@
 Not a migration and not a fixture. Nothing here runs on `migrate`; the picklists
 a fresh database does ship with are in `0002_seed_picklists`. These are
 opportunities, which are the user's data, so they never go near the database you
-work in: `poe demo` deletes `demo.sqlite3`, rebuilds it and serves that, while
-`poe dev` keeps `db.sqlite3` to itself.
+work in: `make demo` deletes `demo.sqlite3`, rebuilds it and serves that, while
+`make dev` keeps `db.sqlite3` to itself.
 """
 
 import datetime as dt

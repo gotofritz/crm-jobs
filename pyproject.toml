@@ -5,8 +5,7 @@ build-backend = "hatchling.build"
 [dependency-groups]
 dev = [
   "django-types>=0.24.0",
-  "poethepoet>=0.48.0",
-  "ty"
+  "ty",
 ]
 
 [project]
@@ -47,9 +46,6 @@ omit = [
   "src/jobs/migrations/*"
 ]
 
-[tool.poe]
-include = "Taskfile.toml"
-
 [tool.uv]
 exclude-newer = "7 days"
 exclude-newer-package = { "ruff" = false }
@@ -71,12 +67,7 @@ filterwarnings = [
   "ignore:No directory at:UserWarning"
 ]
 addopts = [
-  "--cov=src/",
   "--import-mode=importlib",
-  "--cov-report=term",
-  "--cov-report=html:coverage/html",
-  "--cov-report=xml:coverage/coverage.xml",
-  "--junitxml=coverage/junit/test-results.xml",
   "--color=yes",
   "--strict-config",
   "--strict-markers"

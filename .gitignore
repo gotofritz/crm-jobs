@@ -11,6 +11,8 @@ dist/
 .python-version
 .coverage
 coverage/
+htmlcov/
+badge-out/
 main.py
 .tailwind/
 staticfiles/

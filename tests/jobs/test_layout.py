@@ -166,7 +166,7 @@ def test_the_arrows_are_useless_without_the_script(layout_css: str) -> None:
 
 
 def test_the_compiled_stylesheet_is_minified(compiled_css: str) -> None:
-    """`poe css` and the watch in `poe serve` have to agree, or every dev run rewrites it.
+    """`make css` and the watch in `make serve` have to agree, or every dev run rewrites it.
 
     The file is committed. A watch built without `--minify` produces the same
     CSS spread over four hundred lines, so the artifact flips back and forth

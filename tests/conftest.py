@@ -31,7 +31,7 @@ def layout_css() -> str:
 
 @pytest.fixture(scope="session")
 def tailwind_input() -> str:
-    """What `poe css` compiles, and the paths it resolves them from."""
+    """What `make css` compiles, and the paths it resolves them from."""
     return (PROJECT_ROOT / "assets" / "app.css").read_text()
 
 

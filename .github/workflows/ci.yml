@@ -35,7 +35,7 @@ jobs:
         run: uv sync --locked
 
       - name: Run QA checks
-        run: uv run poe qa
+        run: make qa
 
       - name: Check worktree is clean
         # the badge push switches branches; catch a dirty tree on PRs too

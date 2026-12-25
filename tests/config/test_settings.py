@@ -47,7 +47,7 @@ def test_the_demo_database_runs_the_same_sqlite_options() -> None:
     assert settings.DATABASES["demo"]["ENGINE"] == settings.DATABASES["default"]["ENGINE"]
 
 
-def test_the_demo_database_is_the_file_poe_demo_rebuilds() -> None:
-    """`poe demo` deletes demo.sqlite3 by name, so the alias has to be that file."""
+def test_the_demo_database_is_the_file_make_demo_rebuilds() -> None:
+    """`make demo` deletes demo.sqlite3 by name, so the alias has to be that file."""
     assert settings.DEMO_DATABASE_PATH.name == "demo.sqlite3"
     assert settings.DEMO_DATABASE_PATH.parent == Path(settings.BASE_DIR).parent

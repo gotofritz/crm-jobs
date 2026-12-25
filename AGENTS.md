@@ -9,7 +9,8 @@
 ## Project Rules
 
 - Use `gh` for all GitHub operations
-- Use `poe` for workflow discovery (task runner via poethepoet)
+- Use `make` for workflow discovery (`make help` lists every target); the shared
+  ones live in `mk/`, managed by frip, and this repository's own in `Makefile`
 - Run commands from project root
 
 ## Plans
@@ -62,13 +63,13 @@ Required flow:
 2. Confirm correct failure
 3. Implement minimal fix
 4. Refactor with tests green
-5. Run `uv run poe qa` before PR
+5. Run `make qa` before PR
 
 Tasks:
 
-- `task dev` — runserver + tailwind watch
-- `task test` — pytest
-- `task qa` — ruff check, ruff format --check, ty, pytest, `manage.py check --deploy`
+- `make dev` — runserver + tailwind watch
+- `make test` — pytest
+- `make qa` — ruff check, ruff format --check, ty, pytest with coverage, `manage.py check --deploy`
 
 ## Decision Order
 
@@ -136,7 +137,7 @@ If an open PR exists that covers the same area, commit directly to its branch in
 - `ruff`
 - `ty`
 - `pytest`
-- `task` (Taskfile.yml)
+- `make` (Makefile)
 
 ### Libraries
 
@@ -220,7 +221,7 @@ reaches `models.py`, the design is wrong — see `docs/archive/001-port-gas-to-d
   root-relative `@import` fails the build; a root-relative `@source`
   builds and silently scans nothing
 - `static/css/app.css` is committed, so every task that writes it
-  passes `--minify` — `poe css` and the watch in `poe serve` alike
+  passes `--minify` — `make css` and the watch in `make serve` alike
 - No colour, size or spacing in Python. Models, views and templates
   carry identity (`data-state`, `data-group`); CSS decides appearance
 - State palette lives in one stylesheet, with a `data-group` fallback so

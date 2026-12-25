@@ -5,8 +5,8 @@ environment (AGENTS.md, "Data & Secrets"); the defaults are the laptop. Running
 with `DJANGO_DEBUG=false` and no `DJANGO_SECRET_KEY` stops the process at boot
 rather than serving traffic with a key that is in this file.
 
-`manage.py check --deploy` is clean under production settings, and `poe qa`
-runs it — see the `check-deploy` task in `Taskfile.toml`.
+`manage.py check --deploy` is clean under production settings, and `make qa`
+runs it — see the `check-deploy` target in `Makefile`.
 
 Reference: https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 """
@@ -113,10 +113,10 @@ WSGI_APPLICATION = "config.wsgi.application"
 # database fails fast instead of half way through a transaction.
 DATABASE_PATH = Path(os.environ.get("DJANGO_DB_PATH", BASE_DIR.parent / "db.sqlite3"))
 
-# The board `poe demo` rebuilds and serves. A second alias rather than a second
+# The board `make demo` rebuilds and serves. A second alias rather than a second
 # settings module, so a command can take `--demo` and pick a database by name
 # instead of mutating a path at runtime (plan 003 I4; the TSV import in plan 005
-# is the next to use it). Under `poe demo`,
+# is the next to use it). Under `make demo`,
 # DJANGO_DB_PATH points `default` at this same file, which is correct: the demo
 # database is the demo database however you arrive at it.
 DEMO_DATABASE_PATH = Path(os.environ.get("DJANGO_DEMO_DB_PATH", BASE_DIR.parent / "demo.sqlite3"))

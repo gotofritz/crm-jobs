@@ -159,7 +159,7 @@ def test_the_compiled_stylesheet_carries_the_palette(palette_css: str, compiled_
     """`static/css/app.css` is committed, so it can go stale — and nothing else would notice.
 
     The tests above read `assets/`, which is the source. This one reads what is
-    actually served, so editing a colour without running `uv run poe css` fails
+    actually served, so editing a colour without running `make css` fails
     here rather than on the board.
     """
     source = {

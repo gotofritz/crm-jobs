@@ -7,7 +7,7 @@
 After installation (see [README](../README.md)), create a superuser:
 
 ```bash
-uv run poe superuser
+make superuser
 ```
 
 This creates a login for Django admin at `/admin/`.
@@ -30,7 +30,7 @@ There are two aliases, `default` and `demo`, built by one function so they
 cannot drift apart. `demo` is `./demo.sqlite3`, moved by `DJANGO_DEMO_DB_PATH`,
 and it exists so a command's `--demo` can pick a database by name rather than
 mutate a path after Django has started. No command uses it since the sheet
-import was removed; `export_tsv` and `import_tsv` (plan 005) take `--demo`. Under `poe demo`,
+import was removed; `export_tsv` and `import_tsv` (plan 005) take `--demo`. Under `make demo`,
 `DJANGO_DB_PATH` already points `default` at the same file.
 
 ### Settings and secrets
@@ -48,19 +48,19 @@ rather than on the first signed cookie.
 | `DJANGO_ALLOWED_HOSTS` | empty | comma separated |
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | empty | comma separated, with scheme |
 | `DJANGO_HSTS_SECONDS` | `31536000` (one year) | ignored while `DEBUG` is on |
-| `DJANGO_DB_PATH` | `./db.sqlite3` | `/var/lib/crm-jobs/db.sqlite3` on the VPS; `poe demo` pins it to `./demo.sqlite3` |
+| `DJANGO_DB_PATH` | `./db.sqlite3` | `/var/lib/crm-jobs/db.sqlite3` on the VPS; `make demo` pins it to `./demo.sqlite3` |
 | `DJANGO_DEMO_DB_PATH` | `./demo.sqlite3` | the `demo` alias, for a command's `--demo` |
 
 Secure cookies and HSTS follow `DEBUG`, so production is one switch rather than
-six. `uv run poe qa` ends with `check-deploy`, which runs Django's deployment
+six. `make qa` ends with `check-deploy`, which runs Django's deployment
 checklist against production-shaped settings at `--fail-level WARNING`. CI runs
-`poe qa`, so the checklist cannot go quietly red.
+`make qa`, so the checklist cannot go quietly red.
 
 ### Static files
 
 There is no Node and no `package.json`. Tailwind is the standalone CLI binary,
-which `uv run poe tailwind-install` fetches into `.tailwind/` at a pinned
-version; `uv run poe dev` fetches it if it is missing and then runs it in watch
+which `make tailwind-install` fetches into `.tailwind/` at a pinned
+version; `make dev` fetches it if it is missing and then runs it in watch
 mode beside `runserver`.
 
 ```
@@ -80,15 +80,15 @@ root-relative `@import` fails the build outright (`Can't resolve
 without complaint and scans nothing, so a utility used in a template would
 quietly never reach the stylesheet. A test pins both forms.
 
-Every task that writes the compiled file passes `--minify`, `poe css` and the
-watch inside `poe serve` alike. They disagreed for a while, so whichever ran
+Every task that writes the compiled file passes `--minify`, `make css` and the
+watch inside `make serve` alike. They disagreed for a while, so whichever ran
 last decided whether the committed artifact was one line or four hundred, and
 every diff carried the difference. A test now fails if it arrives unminified.
 
 The compiled file is committed so that neither CI nor the deploy needs the
 binary — deploy still touches code only. That makes it possible for it to go
 stale, so a test compares the palette in `assets/states.css` with the palette in
-`static/css/app.css`: editing a colour without running `uv run poe css` fails
+`static/css/app.css`: editing a colour without running `make css` fails
 the suite rather than the board.
 
 WhiteNoise serves `STATIC_ROOT`, directly after `SecurityMiddleware`, so Caddy
@@ -190,11 +190,11 @@ cases the summary card renders: none, two, more than two, and one long enough to
 be clamped on its own.
 
 ```bash
-uv run poe demo   # rebuild demo.sqlite3 from scratch and serve it
-uv run poe dev    # db.sqlite3, your own rows, untouched
+make demo   # rebuild demo.sqlite3 from scratch and serve it
+make dev    # db.sqlite3, your own rows, untouched
 ```
 
-Two databases, and `poe demo` owns one of them outright: it deletes
+Two databases, and `make demo` owns one of them outright: it deletes
 `demo.sqlite3`, migrates it, seeds it and runs the server against it, so it is a
 reset rather than an accumulation and nothing needs undoing. `DJANGO_DB_PATH` is
 pinned for that task rather than defaulted, because a task that deletes a file by
