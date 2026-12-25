@@ -5,7 +5,7 @@ group. It never knows what any of that looks like: colour lives in CSS (§6.3).
 """
 
 import datetime as dt
-from typing import TYPE_CHECKING, ClassVar
+from typing import TYPE_CHECKING, ClassVar, cast
 
 from django.db import models
 from django.db.models import Q
@@ -103,7 +103,8 @@ class Employment(models.Model):
     started_on = models.DateField(null=True, blank=True)  # NULL = unknown
     ended_on = models.DateField(null=True, blank=True)  # NULL = still there
 
-    objects = EmploymentQuerySet.as_manager()
+    # The manager has the queryset's methods, which django-types does not say.
+    objects = cast("EmploymentQuerySet", EmploymentQuerySet.as_manager())
 
     class Meta:
         """Overlapping stints are allowed; the same stint recorded twice is not."""
@@ -218,7 +219,8 @@ class Opportunity(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
-    objects = OpportunityQuerySet.as_manager()
+    # The manager has the queryset's methods, which django-types does not say.
+    objects = cast("OpportunityQuerySet", OpportunityQuerySet.as_manager())
 
     class Meta:
         """Django model options."""
