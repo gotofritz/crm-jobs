@@ -48,8 +48,10 @@ export-tsv: ## Write the board as TSV files: make export-tsv ARGS="<dir> [--demo
 import-tsv: ## Add what TSV files hold: make import-tsv ARGS="<dir> [--demo] [--dry-run]"
 	uv run python manage.py import_tsv $(ARGS)
 
-infra: ## Show the plan for the GitHub repo settings in infra/ and apply it on yes (needs GITHUB_TOKEN)
-	@if [ -z "$$GITHUB_TOKEN" ]; then echo "GITHUB_TOKEN not set: see 'Repository settings' in README.md" >&2; exit 1; fi
+infra: ## Show the plan for the GitHub repo settings in infra/ and apply it on yes (CI applies them on merge)
+	@for v in GITHUB_TOKEN TF_CLOUD_ORGANIZATION TF_WORKSPACE; do \
+		if [ -z "$$(printenv $$v)" ]; then echo "$$v not set: see 'Repository settings' in README.md" >&2; exit 1; fi; \
+	done
 	terraform -chdir=infra init -input=false
 	terraform -chdir=infra apply
 
