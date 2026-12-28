@@ -27,6 +27,7 @@ def counts() -> tuple[int, int, int, int, int]:
     )
 
 
+# @openspec demo-data#seeded
 @pytest.mark.usefixtures("db")
 def test_seeding_builds_a_board() -> None:
     """Enough rows, and enough different states, to see whether the board works."""
@@ -39,7 +40,7 @@ def test_seeding_builds_a_board() -> None:
 
 @pytest.mark.usefixtures("db")
 def test_one_row_runs_long_enough_to_scroll() -> None:
-    """The sticky summary and per-row scroll in §7 only show on a row with steps to spare."""
+    """The sticky summary and per-row scroll only show on a row with steps to spare."""
     seed_demo()
 
     longest = max(row.steps.count() for row in Opportunity.objects.all())
@@ -47,6 +48,7 @@ def test_one_row_runs_long_enough_to_scroll() -> None:
     assert longest >= 6
 
 
+# @openspec demo-data#again
 @pytest.mark.usefixtures("db")
 def test_seeding_twice_changes_nothing() -> None:
     """Every write is keyed on what identifies the row, so a second run is a no-op."""
@@ -58,6 +60,7 @@ def test_seeding_twice_changes_nothing() -> None:
     assert counts() == after_once
 
 
+# @openspec demo-data#seeded
 @pytest.mark.usefixtures("db")
 def test_the_command_seeds(settings: Settings) -> None:
     """`manage.py seed_demo` is the step `make demo` runs after rebuilding the database.
@@ -72,6 +75,7 @@ def test_the_command_seeds(settings: Settings) -> None:
     assert Opportunity.objects.count() == len(DEMO_COMPANIES)
 
 
+# @openspec demo-data#production
 @pytest.mark.usefixtures("db")
 def test_the_command_refuses_to_run_in_production(settings: Settings) -> None:
     """Demo rows in the real database are exactly what the VPS does not want."""
@@ -83,6 +87,7 @@ def test_the_command_refuses_to_run_in_production(settings: Settings) -> None:
     assert not Opportunity.objects.exists()
 
 
+# @openspec board#opening-the-board
 def test_the_board_renders_the_demo(demo_board: list[Opportunity]) -> None:
     """The fixture exists so a test can look at a full board, not a two-row one."""
     html = Client().get("/").content.decode()
@@ -94,6 +99,7 @@ def test_the_board_renders_the_demo(demo_board: list[Opportunity]) -> None:
     assert ">1 archived</a>" in html
 
 
+# @openspec demo-data#seeded
 @pytest.mark.usefixtures("db")
 def test_seeding_writes_job_descriptions_and_notes() -> None:
     """The row's two new blocks are only worth looking at on rows that carry them."""
@@ -106,7 +112,7 @@ def test_seeding_writes_job_descriptions_and_notes() -> None:
 
 @pytest.mark.usefixtures("db")
 def test_one_row_carries_more_notes_than_the_board_shows() -> None:
-    """Two notes are shown and the rest are behind a toggle, so a row needs more (§7)."""
+    """Two notes are shown and the rest are behind a toggle, so a row needs more."""
     seed_demo()
 
     assert max(row.notes.count() for row in Opportunity.objects.all()) >= 3

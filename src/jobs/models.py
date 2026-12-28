@@ -1,7 +1,7 @@
-"""Domain model for the jobs CRM — see the archived plan 001 §6.
+"""Domain model for the jobs CRM — see docs/design.md, "Data model".
 
 The model layer knows that a step has a state and that a state belongs to a
-group. It never knows what any of that looks like: colour lives in CSS (§6.3).
+group. It never knows what any of that looks like: colour lives in CSS.
 """
 
 import datetime as dt
@@ -18,13 +18,13 @@ if TYPE_CHECKING:
     from django.db.models.manager import RelatedManager
 
 
-# The state a new opportunity's first step lands in (§6.6). A slug rather than a
+# The state a new opportunity's first step lands in. A slug rather than a
 # row, because `State` is data and this module must not query at import time.
 DEFAULT_STEP_STATE = "unremarkable"
 
 
 class Group(models.TextChoices):
-    """The three buckets a state can sit in (§6.2)."""
+    """The three buckets a state can sit in."""
 
     ATTENTION = "ATTENTION"
     DUE = "DUE"
@@ -32,7 +32,7 @@ class Group(models.TextChoices):
 
 
 class Sector(models.Model):
-    """A coarse industry label, extended by typing rather than by deploy (§6.10)."""
+    """A coarse industry label, extended by typing rather than by deploy."""
 
     if TYPE_CHECKING:
         companies: RelatedManager[Company]
@@ -48,7 +48,7 @@ class Company(models.Model):
     """An employer.
 
     Every field but the name is optional: a company is usually created mid-flow,
-    when all that is known is its name (§6).
+    when all that is known is its name.
     """
 
     if TYPE_CHECKING:
@@ -69,7 +69,7 @@ class Company(models.Model):
 
 
 class Contact(models.Model):
-    """A person. The name is deliberately not unique — two people share one (§6.7)."""
+    """A person. The name is deliberately not unique — two people share one."""
 
     if TYPE_CHECKING:
         opportunities: RelatedManager[Opportunity]
@@ -96,7 +96,7 @@ class EmploymentQuerySet(models.QuerySet["Employment"]):
 
 
 class Employment(models.Model):
-    """Who was where, when. One row per stint, because a contact moves (§6.7)."""
+    """Who was where, when. One row per stint, because a contact moves."""
 
     contact = models.ForeignKey(Contact, related_name="employments", on_delete=models.CASCADE)
     company = models.ForeignKey(Company, related_name="employments", on_delete=models.CASCADE)
@@ -121,7 +121,7 @@ class Employment(models.Model):
 
 
 class Source(models.Model):
-    """Where an opportunity came from: LinkedIn, Wellfound, a referral (§6.10)."""
+    """Where an opportunity came from: LinkedIn, Wellfound, a referral."""
 
     name = models.CharField(max_length=100, unique=True)
 
@@ -131,7 +131,7 @@ class Source(models.Model):
 
 
 class Lead(models.Model):
-    """A place to look for future opportunities: a name, a link and notes (plan 010).
+    """A place to look for future opportunities: a name, a link and notes.
 
     Not a `Source`, which names where an existing opportunity came from.
     """
@@ -151,14 +151,14 @@ class Lead(models.Model):
 
 
 class State(models.Model):
-    """What a step means. The vocabulary is data; its colours are not (§6.10)."""
+    """What a step means. The vocabulary is data; its colours are not."""
 
     slug = models.SlugField(unique=True)  # "bad-feeling" — the key, and the CSS hook
     # "Bad Feeling" — what a card prints. Empty means there is nothing worth
-    # printing, which is how UNREMARKABLE renders as a bare card (§6.6).
+    # printing, which is how UNREMARKABLE renders as a bare card.
     name = models.CharField(max_length=50, blank=True, default="")
     group = models.CharField(max_length=20, choices=Group.choices)
-    sort_order = models.PositiveIntegerField()  # the third tie-break in §4.5
+    sort_order = models.PositiveIntegerField()  # the third tie-break of the board order
 
     def __str__(self) -> str:
         """Name the state, falling back to the slug for the ones with no name."""
@@ -166,7 +166,7 @@ class State(models.Model):
 
 
 class OpportunityQuerySet(models.QuerySet["Opportunity"]):
-    """Live and archived are asked for explicitly — no manager filters silently (§6.5)."""
+    """Live and archived are asked for explicitly — no manager filters silently."""
 
     def live(self) -> OpportunityQuerySet:
         """Opportunities that have not been archived."""
@@ -177,7 +177,7 @@ class OpportunityQuerySet(models.QuerySet["Opportunity"]):
         return self.exclude(archived_at__isnull=True)
 
     def in_board_order(self) -> list[Opportunity]:
-        """Board order (§4.5).
+        """Board order.
 
         A list, not a queryset: the date tie-break inverts on the state's group,
         which SQL cannot express in one ORDER BY. The joins and the prefetch are
@@ -190,7 +190,7 @@ class OpportunityQuerySet(models.QuerySet["Opportunity"]):
         return sort_opportunities(rows)
 
     def in_archive_order(self) -> OpportunityQuerySet:
-        """Archived opportunities, most recently put away first (§6.5).
+        """Archived opportunities, most recently put away first.
 
         Urgency ranking is meaningless once nothing is pending; "which burst was
         this" is the only question left.
@@ -206,13 +206,13 @@ class Opportunity(models.Model):
         notes: RelatedManager[Note]
 
     company = models.ForeignKey(Company, related_name="opportunities", on_delete=models.PROTECT)
-    title = models.CharField(max_length=200)  # free text, see §6.8
+    title = models.CharField(max_length=200)  # free text
     date = models.DateField()
     source = models.ForeignKey(Source, null=True, blank=True, on_delete=models.SET_NULL)
     contact = models.ForeignKey(
         Contact, null=True, blank=True, related_name="opportunities", on_delete=models.SET_NULL
     )
-    # The pasted job ad — 1870 characters in the sample export (§4.8). Notes about
+    # The pasted job ad — 1870 characters in the sample export. Notes about
     # the application are `Note` rows, not prose in here.
     job_description = models.TextField(blank=True, default="")
     archived_at = models.DateTimeField(null=True, blank=True, db_index=True)
@@ -232,7 +232,7 @@ class Opportunity(models.Model):
         return f"{self.title} at {self.company.name}"
 
     def add_first_step(self) -> Step:
-        """Open this opportunity with a step, the way the GAS app did (§4.4).
+        """Open this opportunity with a step, the way the GAS app did.
 
         The step is dated when the application went out and carries the
         opportunity's contact, so the row has something in its track from the
@@ -240,8 +240,7 @@ class Opportunity(models.Model):
         creating an opportunity must not be able to skip it.
 
         The step lands in whichever database this opportunity was read from or
-        saved to, so an import into the demo database opens its rows there too
-        (plan 004 §6).
+        saved to, so an import into the demo database opens its rows there too.
         """
         using = self._state.db
         step = Step.objects.using(using).create(
@@ -255,11 +254,10 @@ class Opportunity(models.Model):
 
     @property
     def ordered_steps(self) -> list[Step]:
-        """This opportunity's steps in §4.5 order, so the board template need not sort.
+        """This opportunity's steps in their order, so the board template need not sort.
 
         Reads the prefetched rows `in_board_order` loaded, so the board costs no
-        query per row. Ordering is a rule, and rules do not belong in a template
-        (§6.3).
+        query per row. Ordering is a rule, and rules do not belong in a template.
         """
         return sort_steps(self.steps.all())
 
@@ -269,7 +267,7 @@ class Opportunity(models.Model):
 
         Reads the rows `in_board_order` prefetched, for the same reason
         `ordered_steps` does. Ordering is a rule, and rules do not belong in a
-        template (§6.3).
+        template.
         """
         return sort_notes(self.notes.all())
 

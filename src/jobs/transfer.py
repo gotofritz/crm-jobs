@@ -1,4 +1,4 @@
-"""Moving the board in and out as tables of text — plan 005 §6.
+"""Moving the board in and out as tables of text.
 
 Knows models, forms, natural keys and the transaction. It does not know about
 files or TSV: it hands out and takes in `{table: rows}`, each row a dict of

@@ -1,6 +1,6 @@
 {# The input that replaced a value. One field, and no save button: it commits on #}
 {# leaving the field or on Enter, and Escape puts the value back — `data-cancel` #}
-{# is where the script asks for it (§7). #}
+{# is where the script asks for it. #}
 {# `focusout` rather than `blur`, and with no `from:` selector. `hx-trigger` is #}
 {# a comma-separated list, so a selector containing a comma is read as several #}
 {# triggers: `:is(input, select, textarea)` became the literal events `select` #}
@@ -19,7 +19,7 @@
   {% endfor %}
 
   {# A picklist grows by typing into it; the list only suggests what is there #}
-  {# already, so nothing here stops a new name (§6.9). #}
+  {# already, so nothing here stops a new name. #}
   {% for id, options in datalists.items %}
     <datalist id="{{ id }}">
       {% for option in options %}<option value="{{ option }}"></option>{% endfor %}

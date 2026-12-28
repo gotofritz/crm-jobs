@@ -70,6 +70,7 @@ Visit `http://localhost:8000`
 ```bash
 make dev           # sync, migrate, then runserver with Tailwind watching
 make migrate       # apply migrations, seeding states, sources and sectors
+make superuser     # create a login for the Django admin at /admin/
 make css           # recompile static/css/app.css from assets/
 make export-tsv ARGS="<dir>"  # write the board as TSV files (see below)
 make import-tsv ARGS="<dir>"  # add what TSV files hold, --dry-run to preview
@@ -96,13 +97,23 @@ make import-tsv ARGS="backups/2026-10-19"
 Import only creates: rows already on the board are skipped, never updated, and
 one bad row anywhere writes nothing. `--demo` reads or writes `demo.sqlite3`
 instead. It is a portable copy of the data, not a replacement for the SQLite
-backup. See [docs/initial-context.md](./docs/initial-context.md#import-and-export).
+backup.
 
 ### Configuration
 
 Development needs no configuration. Anything host-specific comes from the
-environment — see the table in
-[docs/initial-context.md](./docs/initial-context.md#settings-and-secrets).
+environment:
+
+| Variable | Default | Notes |
+|----------|---------|-------|
+| `DJANGO_DEBUG` | `true` | `1/true/yes/on` or `0/false/no/off`, and nothing else |
+| `DJANGO_SECRET_KEY` | a development key | required once `DJANGO_DEBUG` is off |
+| `DJANGO_ALLOWED_HOSTS` | empty | comma separated |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | empty | comma separated, with scheme |
+| `DJANGO_HSTS_SECONDS` | `31536000` (one year) | ignored while `DJANGO_DEBUG` is on |
+| `DJANGO_DB_PATH` | `./db.sqlite3` | `make demo` sets it to `./demo.sqlite3` |
+| `DJANGO_DEMO_DB_PATH` | `./demo.sqlite3` | what `--demo` reads or writes |
+
 `DJANGO_SECRET_KEY` is required as soon as `DJANGO_DEBUG=false`: the process
 refuses to start without it, so the marked-insecure development key in this
 repository cannot reach production.
@@ -135,7 +146,9 @@ that never reports.
 
 See [AGENTS.md](./AGENTS.md) for project workflow, code standards, and branching.
 
-See [docs/plans/](./docs/plans/) for active development phases.
+What the app does is in [openspec/specs/](./openspec/specs/), what is planned in
+[openspec/changes/](./openspec/changes/), and the reasons for its design in
+[docs/design.md](./docs/design.md).
 
 ## License
 

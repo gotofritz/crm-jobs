@@ -9,7 +9,7 @@
      hx-get="/opportunities/{{ opportunity.pk }}/notes/new"
      hx-target="#opportunity-{{ opportunity.pk }}" hx-swap="outerHTML">Add note</a>
 
-  {# Archiving is reversible, so it asks nothing (§6.5). An archived row offers #}
+  {# Archiving is reversible, so it asks nothing. An archived row offers #}
   {# the way back instead. #}
   {% if opportunity.archived_at %}
     <form action="/opportunities/{{ opportunity.pk }}/unarchive" method="post"
@@ -27,7 +27,7 @@
     </form>
   {% endif %}
 
-  {# A delete is the one thing on the board that is not reversible (§6.5). #}
+  {# A delete is the one thing on the board that is not reversible. #}
   <form action="/opportunities/{{ opportunity.pk }}/delete" method="post"
         hx-post="/opportunities/{{ opportunity.pk }}/delete"
         hx-target="#opportunity-{{ opportunity.pk }}" hx-swap="outerHTML"

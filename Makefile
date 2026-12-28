@@ -14,9 +14,9 @@ TAILWIND_BUILD := $(TAILWIND) -i assets/app.css -o static/css/app.css --minify
 include mk/common.mk
 include mk/python.mk
 
-.PHONY: check-deploy css demo dev export-tsv import-tsv infra makemigrations migrate serve superuser tailwind-install
+.PHONY: check-deploy css demo dev export-tsv import-tsv infra makemigrations migrate scenarios serve superuser tailwind-install
 
-qa: check-deploy
+qa: check-deploy scenarios
 
 check-deploy: ## Run Django's deployment checklist against production-shaped settings
 	@DJANGO_DEBUG=false \
@@ -60,6 +60,9 @@ makemigrations: ## Generate migrations for model changes
 
 migrate: ## Apply database migrations
 	uv run python manage.py migrate $(ARGS)
+
+scenarios: ## Check that every scenario in openspec/specs has a test, and that every @openspec reference resolves
+	uv run pytest --tb=short --no-header -q -m "openspec or not openspec" tests/test_scenarios.py
 
 # The shell starts the watch in the background, where ctrl-c does not reach it,
 # so the trap stops it when the server ends.

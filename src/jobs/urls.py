@@ -1,6 +1,6 @@
-"""The app's routes — plan 001 §7, as in-place editing rather than a panel.
+"""The app's routes — in-place editing rather than a panel.
 
-§7 described a drawer because the GAS app had a sidebar, which was the only
+The GAS app edited in a sidebar, which was the only
 thing a spreadsheet could offer. htmx can do better: a value on the board is a
 link, following it swaps that value for an input, and saving swaps the value
 back. So there is no edit route per object — there is one per *field*, and the
@@ -41,7 +41,7 @@ urlpatterns = [
     path("opportunities/<int:pk>/delete", views.opportunity_delete, name="opportunity-delete"),
     path("notes/<int:pk>/delete", views.note_delete, name="note-delete"),
     path("steps/<int:pk>/delete", views.step_delete, name="step-delete"),
-    # The archive (§6.5)
+    # The archive
     path("opportunities/bulk", views.opportunity_bulk, name="opportunity-bulk"),
     path("opportunities/<int:pk>/archive", views.opportunity_archive, name="opportunity-archive"),
     path(

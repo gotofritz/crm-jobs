@@ -70,7 +70,13 @@ addopts = [
   "--import-mode=importlib",
   "--color=yes",
   "--strict-config",
-  "--strict-markers"
+  "--strict-markers",
+  # `make scenarios` runs these: they need the openspec command
+  "-m",
+  "not openspec"
+]
+markers = [
+  "openspec: needs the openspec command, npm install -g @fission-ai/openspec@2.4.1"
 ]
 
 [tool.pytest_env]

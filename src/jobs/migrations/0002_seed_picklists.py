@@ -1,13 +1,13 @@
-"""Seed the picklists a fresh database needs — plan 001 §6.1 and §6.10.
+"""Seed the picklists a fresh database needs.
 
 States come from the live sheet's header row, in column order. UNREMARKABLE has
-no name: it is the state a new opportunity lands in (§6.6) and means nothing
+no name: it is the state a new opportunity lands in and means nothing
 notable happened, so there is nothing worth printing. Sources and sectors are
-starter sets: new values are created by typing them (§6.9), so this is a head
+starter sets: new values are created by typing them, so this is a head
 start, not a fixed vocabulary.
 
 Every write goes to the database being migrated, so `migrate --database demo`
-seeds demo.sqlite3 rather than the live database (plan 004 §6).
+seeds demo.sqlite3 rather than the live database.
 """
 
 from django.db import migrations

@@ -1,4 +1,4 @@
-"""Reading and writing one TSV file — plan 005 §5, phase 2.
+"""Reading and writing one TSV file.
 
 No database: `tsv.py` knows columns and rows and line numbers, and nothing else.
 """
@@ -10,6 +10,7 @@ from jobs.tsv import read_table, write_table
 COLUMNS = ("name", "body")
 
 
+# @openspec import-export#export
 def test_a_written_file_has_a_header_and_no_bom(tmp_path: Path) -> None:
     """UTF-8, tab separated, the header first and no byte order mark."""
     path = tmp_path / "x.tsv"
@@ -21,6 +22,7 @@ def test_a_written_file_has_a_header_and_no_bom(tmp_path: Path) -> None:
     assert raw.decode("utf-8") == "name\tbody\nZoë\thello\n"
 
 
+# @openspec import-export#tabs-and-line-breaks
 def test_tabs_newlines_and_quotes_survive_a_round_trip(tmp_path: Path) -> None:
     """Quoted the `excel-tab` way, so an ad keeps its paragraphs and its bullets."""
     path = tmp_path / "x.tsv"
@@ -33,6 +35,7 @@ def test_tabs_newlines_and_quotes_survive_a_round_trip(tmp_path: Path) -> None:
     assert [row.values["body"] for row in table.rows] == [body]
 
 
+# @openspec import-export#byte-order-mark
 def test_a_bom_is_dropped(tmp_path: Path) -> None:
     """A LibreOffice or Excel re-save puts one on the first header."""
     path = tmp_path / "x.tsv"
@@ -44,6 +47,7 @@ def test_a_bom_is_dropped(tmp_path: Path) -> None:
     assert table.rows[0].values == {"name": "a", "body": "b"}
 
 
+# @openspec import-export#windows-encoding
 def test_a_file_that_is_not_utf8_is_read_as_cp1252_and_said_so(tmp_path: Path) -> None:
     """A LibreOffice re-save on Windows is cp1252; reading it is better than refusing."""
     path = tmp_path / "x.tsv"
@@ -83,6 +87,7 @@ def test_blank_lines_are_skipped(tmp_path: Path) -> None:
     assert [row.line for row in table.rows] == [3]
 
 
+# @openspec import-export#wrong-header
 def test_a_missing_required_column_is_a_problem_naming_it(tmp_path: Path) -> None:
     """The header is line 1, and nothing is read past a bad one."""
     path = tmp_path / "x.tsv"
@@ -94,6 +99,7 @@ def test_a_missing_required_column_is_a_problem_naming_it(tmp_path: Path) -> Non
     assert [(p.file, p.line, p.column) for p in table.problems] == [("x.tsv", 1, "body")]
 
 
+# @openspec import-export#wrong-header
 def test_an_unknown_column_is_a_problem(tmp_path: Path) -> None:
     """A typo in a header must not quietly drop a whole column of data."""
     path = tmp_path / "x.tsv"
@@ -115,6 +121,7 @@ def test_optional_columns_may_be_absent_and_read_as_empty(tmp_path: Path) -> Non
     assert table.rows[0].values == {"name": "a", "body": ""}
 
 
+# @openspec import-export#other-order
 def test_columns_may_come_in_any_order(tmp_path: Path) -> None:
     """Columns are found by name, so a spreadsheet may rearrange them."""
     path = tmp_path / "x.tsv"

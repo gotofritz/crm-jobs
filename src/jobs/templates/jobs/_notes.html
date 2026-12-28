@@ -5,7 +5,7 @@
 {# form — a note's delete is a form of its own, and forms do not nest. #}
 {% if opportunity.ordered_notes or new_note_form %}
   {# Every note shows without the script; the script clamps the list to two #}
-  {# notes or four lines and takes `hidden` off the toggle (§7). #}
+  {# notes or four lines and takes `hidden` off the toggle. #}
   <div class="notes" data-notes>
     <ul class="notes__list" id="notes-{{ opportunity.pk }}" data-notes-list>
       {# A blank note goes in newest-first, which is the top. #}

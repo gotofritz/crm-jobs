@@ -1,4 +1,4 @@
-"""Reading settings out of the environment — plan 001 §5.
+"""Reading settings out of the environment.
 
 Secrets and per-host values come from the environment, never from the repo
 (AGENTS.md, "Data & Secrets"). These two readers are pure apart from the lookup

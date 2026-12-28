@@ -14,7 +14,7 @@ from jobs.models import Company, Contact, Note, Opportunity, Source, State, Step
 
 
 class DemoStep(NamedTuple):
-    """One step to build, named by the seeded state it lands in (§6.1)."""
+    """One step to build, named by the seeded state it lands in."""
 
     state: str
     date: dt.date
@@ -49,7 +49,7 @@ DEMO_CONTACT = "Ada Lovelace"
 DEMO_PANEL = ("Ada Lovelace", "Grace Hopper")
 
 # A pasted job ad — 1870 characters in the sample export, which is what the
-# description row has to lay out in columns without swallowing the page (§4.8).
+# description row has to lay out in columns without swallowing the page.
 DEMO_AD = (
     "We are looking for an experienced engineer to join our platform team. "
     "You will own services end to end, from design through to production, and "
@@ -64,7 +64,7 @@ DEMO_AD_SHORT = (
 )
 
 # One note long enough on its own to hit the four-line clamp before the
-# two-note one (§7).
+# two-note one.
 DEMO_LONG_NOTE = (
     "Spoke to someone who worked there until last spring. Two reorgs in "
     "eighteen months, the platform team was rebuilt around a new director, "
@@ -137,7 +137,7 @@ DEMO_ROWS: tuple[DemoRow, ...] = (
         ),
         notes=(DemoNote(dt.datetime(2026, 1, 25, 21, 30, tzinfo=dt.UTC), DEMO_LONG_NOTE),),
     ),
-    # Six steps, so the row has to scroll: the layout contract in §7 is only
+    # Six steps, so the row has to scroll: the layout contract is only
     # visible on an opportunity that has run long enough to need it.
     DemoRow(
         company="Ardent Bioscience",

@@ -1,4 +1,4 @@
-"""The pasted ad lays out in columns — plan 001 §7.
+"""The pasted ad lays out in columns.
 
 The block is as wide as the board and one measure that wide is unreadable, so
 `.description__body` is `columns: 22rem`. That only works on content the
@@ -37,11 +37,13 @@ def rule(css: str, selector: str) -> str:
     return "\n".join(bodies)
 
 
+# @openspec job-descriptions#wide-screen
 def test_the_ad_is_laid_out_in_columns(styles: str) -> None:
-    """One measure the width of the board is unreadable (§7)."""
+    """One measure the width of the board is unreadable."""
     assert "columns: 22rem" in rule(styles, ".description__body")
 
 
+# @openspec job-descriptions#wide-screen
 def test_the_ad_is_a_block_so_the_columns_can_break_it(styles: str) -> None:
     """An inline-block is one box: the columns cannot split it, so they do not."""
     assert "display: block" in rule(styles, ".description__body .editable")
@@ -60,6 +62,7 @@ def test_every_other_value_is_still_an_inline_block(styles: str) -> None:
     assert "min-width: 1.5rem" in declarations
 
 
+# @openspec job-descriptions#edited-in-place
 def test_the_ad_is_still_editable(client_ad: Opportunity) -> None:
     """Fixing the layout must not cost the click that opens it."""
     html = Client().get("/").content.decode()
@@ -91,6 +94,7 @@ def test_the_container_does_not_preserve_template_whitespace(styles: str) -> Non
     assert "white-space: pre-wrap" not in rule(styles, ".description__body")
 
 
+# @openspec job-descriptions#line-breaks
 def test_the_ad_preserves_its_own_line_breaks(styles: str) -> None:
     """A pasted ad's paragraphs are newlines, and they still have to survive.
 

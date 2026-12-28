@@ -1,7 +1,7 @@
-"""Admin registrations — the CRUD backdoor while the real UI is built (plan 001 §6.9).
+"""Admin registrations — the CRUD backdoor while the real UI is built.
 
 This is also where duplicate contacts and companies get merged, and, until
-search exists, the only way to look at archived opportunities (§6.5).
+search exists, the only way to look at archived opportunities.
 """
 
 from django.contrib import admin
@@ -37,7 +37,7 @@ class NoteInline(admin.TabularInline):
 
 
 class EmploymentInline(admin.TabularInline):
-    """Stints are edited from either end of the relationship (§6.7)."""
+    """Stints are edited from either end of the relationship."""
 
     model = Employment
     extra = 0
@@ -46,21 +46,21 @@ class EmploymentInline(admin.TabularInline):
 
 @admin.register(Sector)
 class SectorAdmin(admin.ModelAdmin):
-    """A picklist extended by typing (§6.10)."""
+    """A picklist extended by typing."""
 
     search_fields = ("name",)
 
 
 @admin.register(Source)
 class SourceAdmin(admin.ModelAdmin):
-    """A picklist extended by typing (§6.10)."""
+    """A picklist extended by typing."""
 
     search_fields = ("name",)
 
 
 @admin.register(State)
 class StateAdmin(admin.ModelAdmin):
-    """The state vocabulary. Its colours live in CSS, not here (§6.3)."""
+    """The state vocabulary. Its colours live in CSS, not here."""
 
     list_display = ("name", "slug", "group", "sort_order")
     list_filter = ("group",)
@@ -70,7 +70,7 @@ class StateAdmin(admin.ModelAdmin):
 
 @admin.register(Company)
 class CompanyAdmin(admin.ModelAdmin):
-    """Everything but the name is optional and often filled in later (§6)."""
+    """Everything but the name is optional and often filled in later."""
 
     list_display = ("name", "sector", "head_office")
     list_filter = ("sector",)
@@ -81,7 +81,7 @@ class CompanyAdmin(admin.ModelAdmin):
 
 @admin.register(Contact)
 class ContactAdmin(admin.ModelAdmin):
-    """Names are not unique, so the employments are what tell two people apart (§6.7)."""
+    """Names are not unique, so the employments are what tell two people apart."""
 
     list_display = ("name",)
     search_fields = ("name",)
@@ -90,7 +90,7 @@ class ContactAdmin(admin.ModelAdmin):
 
 @admin.register(Employment)
 class EmploymentAdmin(admin.ModelAdmin):
-    """Who was where, when. NULL at either end means open (§6.7)."""
+    """Who was where, when. NULL at either end means open."""
 
     list_display = ("contact", "company", "started_on", "ended_on")
     list_filter = ("company",)
@@ -120,7 +120,7 @@ class StepAdmin(admin.ModelAdmin):
 
 @admin.register(Note)
 class NoteAdmin(admin.ModelAdmin):
-    """Until the board can write one, this is where a note is added or removed (§6.9)."""
+    """Until the board can write one, this is where a note is added or removed."""
 
     list_display = ("opportunity", "created_at")
     autocomplete_fields = ("opportunity",)
@@ -130,7 +130,7 @@ class NoteAdmin(admin.ModelAdmin):
 
 @admin.register(Lead)
 class LeadAdmin(admin.ModelAdmin):
-    """Places to look for future opportunities (plan 010)."""
+    """Places to look for future opportunities."""
 
     list_display = ("name", "url")
     search_fields = ("name", "url", "notes")

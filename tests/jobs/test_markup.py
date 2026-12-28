@@ -15,6 +15,7 @@ from jobs.markup import bullets
 from jobs.models import Note, Opportunity, State, Step
 
 
+# @openspec board#html-in-a-note
 def test_plain_text_is_escaped_and_otherwise_left_alone() -> None:
     """No list, no change beyond escaping."""
     assert bullets("Tom & Jerry <3") == "Tom &amp; Jerry &lt;3"
@@ -25,11 +26,13 @@ def test_line_breaks_between_plain_lines_survive() -> None:
     assert bullets("first\nsecond") == "first<br>second"
 
 
+# @openspec board#dashes
 def test_consecutive_dash_lines_become_one_list() -> None:
     """The case that matters: notes written as a bullet list."""
     assert bullets("- one\n- two") == '<ul class="bullets"><li>one</li><li>two</li></ul>'
 
 
+# @openspec board#other-bullets
 @pytest.mark.parametrize("marker", ["-", "*", "•"])
 def test_every_common_marker_is_a_bullet(marker: str) -> None:
     """Typed dashes, typed stars, and bullets pasted from somewhere else."""
@@ -55,6 +58,7 @@ def test_a_blank_line_ends_one_list_and_starts_another() -> None:
     )
 
 
+# @openspec board#html-in-a-note
 def test_markup_inside_a_bullet_is_escaped() -> None:
     """The list is the only markup that gets through."""
     assert bullets("- <script>x</script>") == (
@@ -62,6 +66,7 @@ def test_markup_inside_a_bullet_is_escaped() -> None:
     )
 
 
+# @openspec board#star-inside-a-sentence
 def test_a_star_that_starts_a_word_is_not_a_bullet() -> None:
     """`*important*` is emphasis in markdown, and no list item here."""
     assert bullets("*important*") == "*important*"
@@ -84,6 +89,7 @@ def step(opportunity: Opportunity, state: State) -> Step:
     )
 
 
+# @openspec board#dashes
 @pytest.mark.usefixtures("step")
 def test_a_step_comment_renders_as_a_list_on_the_board() -> None:
     """Where the list appears, escaped as ever."""
@@ -92,6 +98,7 @@ def test_a_step_comment_renders_as_a_list_on_the_board() -> None:
     assert '<ul class="bullets"><li>salary ok</li><li>remote &lt;3</li></ul>' in html
 
 
+# @openspec board#dashes
 def test_a_note_renders_as_a_list_on_the_board(opportunity: Opportunity) -> None:
     """The summary card's notes take the same treatment."""
     Note.objects.create(opportunity=opportunity, body="- replied\n- follow up Friday")
@@ -101,6 +108,7 @@ def test_a_note_renders_as_a_list_on_the_board(opportunity: Opportunity) -> None
     assert '<ul class="bullets"><li>replied</li><li>follow up Friday</li></ul>' in html
 
 
+# @openspec board#title-of-a-step
 def test_a_step_title_is_not_turned_into_a_list(opportunity: Opportunity, state: State) -> None:
     """Only the free-text fields take bullets; a title starting `- ` stays as typed."""
     Step.objects.create(

@@ -1,5 +1,5 @@
-/* The only file in the project that knows what a state looks like — plan 001 §6.3.
-   The palette itself, with its measured contrast ratios, is §6.4; the values here
+/* The only file in the project that knows what a state looks like.
+   The palette itself, with its measured contrast ratios, is in tests/jobs/test_palette.py; the values here
    are the source of truth and tests/jobs/test_palette.py reads them back. */
 
 .card--step {
@@ -38,7 +38,7 @@
                               --danger-fg: var(--state-fg); }
 
 /* GHOSTED is the state you scan for, and the pale end of COMPLETE is close in
-   lightness, so it gets a second channel on top of its colour (§6.4). */
+   lightness, so it gets a second channel on top of its colour. */
 [data-state="ghosted"]      { --state-bg: #e0e0e0; --state-fg: #424242;
                               border-style: dashed; }
 

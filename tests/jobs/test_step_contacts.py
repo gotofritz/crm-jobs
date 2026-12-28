@@ -1,4 +1,4 @@
-"""Who a step was with — plan 001 §6.9, §4.4.
+"""Who a step was with.
 
 A step keeps several contacts and the form has always saved them, but the card
 never printed them: they could be typed in and then never seen again. They are
@@ -6,7 +6,7 @@ a value on the card like any other, so they show when there are any, hide when
 there are not, and edit by being clicked.
 
 Reading them costs a prefetch. Without it the board asks the database once per
-step, which is the one thing the board's query budget forbids (§4.5).
+step, which is the one thing the board's query budget forbids.
 """
 
 import datetime as dt
@@ -71,6 +71,7 @@ def test_a_step_with_nobody_on_it_names_nobody(opportunity: Opportunity) -> None
 # --- The card ----------------------------------------------------------------
 
 
+# @openspec steps#two-contacts
 @pytest.mark.usefixtures("step")
 def test_the_card_prints_them(client: Client) -> None:
     """The bug: saved, and then never seen again."""
@@ -80,8 +81,9 @@ def test_the_card_prints_them(client: Client) -> None:
     assert "Ada Lovelace, Grace Hopper" in html
 
 
+# @openspec steps#nobody
 def test_a_step_with_nobody_shows_no_row(client: Client, opportunity: Opportunity) -> None:
-    """Empty optional fields stay off the card (§7)."""
+    """Empty optional fields stay off the card."""
     Step.objects.create(
         opportunity=opportunity, state=State.objects.get(slug="due"), date=dt.date(2026, 2, 1)
     )
@@ -96,8 +98,9 @@ def test_they_are_editable_where_they_are_shown(client: Client, step: Step) -> N
     assert f"/steps/{step.pk}/field/contacts" in html
 
 
+# @openspec steps#changed-in-place
 def test_editing_them_in_place_saves_them(client: Client, step: Step) -> None:
-    """Comma separated, each resolved the way a company is (§6.9)."""
+    """Comma separated, each resolved the way a company is."""
     client.post(
         f"/steps/{step.pk}/field/contacts",
         {"contacts": "Ada Lovelace, Katherine Johnson"},
@@ -107,6 +110,7 @@ def test_editing_them_in_place_saves_them(client: Client, step: Step) -> None:
     assert step.contact_names == "Ada Lovelace, Katherine Johnson"
 
 
+# @openspec steps#changed-in-place
 def test_the_input_opens_on_the_names_already_there(client: Client, step: Step) -> None:
     """An edit is a correction, not a retype."""
     body = client.get(f"/steps/{step.pk}/field/contacts", headers=HTMX).content.decode()
@@ -117,10 +121,11 @@ def test_the_input_opens_on_the_names_already_there(client: Client, step: Step) 
 # --- What it costs -----------------------------------------------------------
 
 
+# @openspec board#three-rows
 def test_the_board_still_costs_the_same_however_many_rows(
     company: Company, django_assert_num_queries: DjangoAssertNumQueries
 ) -> None:
-    """Printing the contacts must be a prefetch, not a query per step (§4.5)."""
+    """Printing the contacts must be a prefetch, not a query per step."""
     for index in range(3):
         row = Opportunity.objects.create(
             company=company, title=f"row {index}", date=dt.date(2026, 1, 5)

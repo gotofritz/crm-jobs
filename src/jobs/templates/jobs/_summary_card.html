@@ -1,11 +1,11 @@
-{# Deliberately outside the state palette: it is a different kind of object (§6.4). #}
+{# Deliberately outside the state palette: it is a different kind of object. #}
 {# Two modes. Out of edit mode every value is a link that swaps itself for an #}
 {# input, and a field with nothing in it is left off the card entirely — a label #}
 {# and a dash is an 18rem column spent on nothing. In edit mode the whole card is #}
 {# one form with every field on it, empty ones included, which is the only way #}
 {# to reach one; Done submits it. #}
 {# `aria-expanded` starts true and there is no `data-collapsed`, so a browser #}
-{# that never runs the script shows the whole card at every width (§7). #}
+{# that never runs the script shows the whole card at every width. #}
 <article class="card card--summary" data-summary>
   {% if editing %}
     <form class="card__edit" action="/opportunities/{{ opportunity.pk }}/edit" method="post"
@@ -28,7 +28,7 @@
   {% else %}
     <h2 class="card__heading card__heading--selectable">
       {# Ticks a row for the bulk bar. `form=` ties it to the header's form, #}
-      {# since forms do not nest (plan 006). #}
+      {# since forms do not nest. #}
       <input class="card__select" type="checkbox" name="ids" value="{{ opportunity.pk }}"
              form="bulk-form" data-select aria-label="Select {{ opportunity.title }}">
       <span class="card__title">{% include "jobs/_opportunity_value.html" with field="title" %}</span>
@@ -72,7 +72,7 @@
 
       {% if opportunity.job_description %}
         {# Opens the description block below the steps. `hidden` until the script #}
-        {# runs, because until then the block's own bar is the control (§7). #}
+        {# runs, because until then the block's own bar is the control. #}
         <button class="card__toggle" type="button" data-description-toggle
                 aria-expanded="false" aria-controls="description-{{ opportunity.pk }}" hidden>
           Job description

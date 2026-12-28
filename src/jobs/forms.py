@@ -2,10 +2,10 @@
 
 Every picklist here is a text input backed by a `<datalist>`, resolved on save.
 That is what lets the model be normalised without dragging in a management
-screen per table (§6.9): typing a new company creates it, typing an existing
+screen per table: typing a new company creates it, typing an existing
 one reuses it.
 
-`State` is the one exception, and the reason is in §6.10: a new state needs a
+`State` is the one exception: a new state needs a
 group and a `sort_order`, which is a decision in code. A new sector is not. So
 sectors are typed and states are chosen.
 
@@ -64,7 +64,7 @@ def box(rows: int, hint: str, label: str) -> forms.Textarea:
 
 
 ISO_DATE = "%Y-%m-%d"
-# Seconds are noise on a card, and the sheet stored ":" for an unset time (§4.5).
+# Seconds are noise on a card, and the sheet stored ":" for an unset time.
 ISO_TIME = "%H:%M"
 
 # Form field -> the `Company` field it writes. All four are optional and are
@@ -77,7 +77,7 @@ COMPANY_DETAILS = {
 
 
 # What an in-place edit may name in a URL. Everything the board shows, and
-# nothing else: `archived_at` is the archive's own action (§6.5), and the
+# nothing else: `archived_at` is the archive's own action, and the
 # timestamps belong to the model.
 EDITABLE: dict[type[models.Model], set[str]] = {
     Opportunity: {
@@ -100,7 +100,7 @@ EDITABLE: dict[type[models.Model], set[str]] = {
 def by_name[M: models.Model](
     model: type[M], raw: str, *, using: str = DEFAULT_DB_ALIAS
 ) -> M | None:
-    """Resolve free text to a picklist row, creating it when it is new (§6.9).
+    """Resolve free text to a picklist row, creating it when it is new.
 
     The first spelling entered wins: a later `FINTECH` matches the stored
     `Fintech` rather than renaming it or forking a second row. Blank resolves to
@@ -108,10 +108,10 @@ def by_name[M: models.Model](
     leave an empty row behind.
 
     On SQLite `iexact` is ASCII-only, which is fine for these names and worth
-    knowing before anyone relies on it for accented ones (§6.9).
+    knowing before anyone relies on it for accented ones.
 
     `using` lets a command resolve the same names against whichever database
-    `--demo` picked, as the TSV import in plan 005 will. A form on the board
+    `--demo` picked, as the TSV import does. A form on the board
     always means the one the request is being served from.
     """
     name = " ".join(raw.split())
@@ -135,7 +135,7 @@ class FieldScoped(forms.ModelForm):
     down to match the request instead.
 
     Narrowing is also what keeps an edit honest. `only` is checked against
-    `EDITABLE`, so `archived_at` — which is how the archive works (§6.5) — and
+    `EDITABLE`, so `archived_at` — which is how the archive works — and
     the model's own timestamps cannot be reached by naming one in a URL.
     """
 
@@ -167,10 +167,10 @@ class FieldScoped(forms.ModelForm):
 
 
 class OpportunityForm(FieldScoped):
-    """An opportunity and, in passing, the company it is at (§6.9).
+    """An opportunity and, in passing, the company it is at.
 
     The pasted ad is deliberately absent: it has a dialog of its own, the way
-    the GAS app's comments did (§4.4), and an 1870-character textarea does not
+    the GAS app's comments did, and an 1870-character textarea does not
     belong in the form used to add a row in a hurry.
     """
 
@@ -230,7 +230,7 @@ class OpportunityForm(FieldScoped):
             "title": forms.TextInput(attrs=named("Job title, e.g. Staff Engineer", "Job title")),
             "date": forms.DateInput(attrs={"type": "date"}, format=ISO_DATE),
             # The pasted ad is the long one — 1870 characters in the sample
-            # export (§4.8) — so it gets more room than a note does.
+            # export — so it gets more room than a note does.
             "job_description": box(6, "Paste the ad here", "Job description"),
         }
         # A card in edit mode is the same card, so it prints the same labels.
@@ -240,7 +240,7 @@ class OpportunityForm(FieldScoped):
         """Open the text inputs on what is stored, so an edit is not a retype.
 
         `using` saves rows through this form into a database the request is not
-        served from, such as the demo one (plan 004 §6). Every name the form
+        served from, such as the demo one. Every name the form
         resolves, and every row it saves, goes there.
         """
         super().__init__(*args, **kwargs)
@@ -263,7 +263,7 @@ class OpportunityForm(FieldScoped):
         self.initial.setdefault("company_sector", company.sector.name if company.sector else "")
 
     def _resolve_company(self) -> Company:
-        """The company this opportunity is at, created by typing it if it is new (§6.9).
+        """The company this opportunity is at, created by typing it if it is new.
 
         Whether a blank detail clears the stored one depends on whether the form
         was opened on that company. If it was, the box was shown holding the
@@ -322,7 +322,7 @@ class StepForm(FieldScoped):
     """Something that happened on an opportunity, in one state.
 
     `state` is a choice rather than free text: unlike a sector, a new state
-    needs a group and a rank, which is a decision in code (§6.10).
+    needs a group and a rank, which is a decision in code.
     """
 
     contacts = forms.CharField(
@@ -352,7 +352,7 @@ class StepForm(FieldScoped):
 
         `using` is as on `OpportunityForm`: the state is looked up, the step
         saved and the contacts resolved in that database, for the TSV import's
-        `--demo` (plan 005 §6).
+        `--demo`.
         """
         super().__init__(*args, **kwargs)
         self.opportunity = opportunity
@@ -380,7 +380,7 @@ class StepForm(FieldScoped):
             )
 
     def save(self, commit: bool = True) -> Step:
-        """Save against the opportunity, resolving each typed contact name (§6.9)."""
+        """Save against the opportunity, resolving each typed contact name."""
         step = super().save(commit=False)
         step.opportunity = self.opportunity
         if not commit:
@@ -432,7 +432,7 @@ class NoteForm(FieldScoped):
 
 
 class CompanyForm(forms.ModelForm):
-    """A company on its own, as the TSV import reads it (plan 005 §4).
+    """A company on its own, as the TSV import reads it.
 
     The board never edits a company except through an opportunity, so this form
     exists for the import. The sector is typed and resolved in `save`, as on
@@ -482,7 +482,7 @@ class ContactRowForm(forms.Form):
 class ImportOpportunityForm(OpportunityForm):
     """`OpportunityForm` plus `archived_at`, which only an import may set.
 
-    On the board, archiving is its own action (§6.5) and the field is not
+    On the board, archiving is its own action and the field is not
     editable in place; a restored export has to bring it back.
     """
 
@@ -513,7 +513,7 @@ class ImportNoteForm(NoteForm):
 
 
 class JobDescriptionForm(forms.ModelForm):
-    """The pasted ad, edited on its own — the dialog the GAS app gave comments (§4.4)."""
+    """The pasted ad, edited on its own — the dialog the GAS app gave comments."""
 
     class Meta:
         """One field, so this dialog cannot quietly rewrite anything else."""
@@ -523,7 +523,7 @@ class JobDescriptionForm(forms.ModelForm):
 
 
 class LeadForm(forms.ModelForm):
-    """A label, a link and some notes — the whole of the sources page (plan 010)."""
+    """A label, a link and some notes — the whole of the sources page."""
 
     class Meta:
         """Both fields, as typed."""

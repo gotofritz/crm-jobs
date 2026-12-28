@@ -1,4 +1,4 @@
-"""`manage.py import_tsv <dir>` — add what a directory of TSV files holds (plan 005)."""
+"""`manage.py import_tsv <dir>` — add what a directory of TSV files holds."""
 
 from pathlib import Path
 from typing import Any

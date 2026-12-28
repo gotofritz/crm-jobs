@@ -19,6 +19,7 @@ def client() -> Client:
     return Client()
 
 
+# @openspec notes#buttons-in-sight
 def test_a_blank_note_carries_save_and_cancel(client: Client, opportunity: Opportunity) -> None:
     """The controls the clamp must not hide."""
     html = client.get(f"/opportunities/{opportunity.pk}/notes/new", headers=HTMX).content.decode()
@@ -28,6 +29,7 @@ def test_a_blank_note_carries_save_and_cancel(client: Client, opportunity: Oppor
     assert "notes__item--new" in html
 
 
+# @openspec notes#buttons-in-sight
 def test_the_script_leaves_a_blank_note_unclamped(board_js: str) -> None:
     """`syncNotes` has to know about the blank note, or the clamp swallows its buttons."""
     assert ".notes__item--new" in board_js

@@ -1,4 +1,4 @@
-"""Leaving a field commits it — plan 001 §7.
+"""Leaving a field commits it.
 
 `hx-trigger` is a comma-separated list of events, so a selector with a comma
 in it is not one spec but several. `blur from:find :is(input, select, textarea)`
@@ -118,7 +118,7 @@ def test_a_step_comment_box_fits_the_card(client: Client, step: Step) -> None:
 
 
 def test_the_ad_box_is_taller_but_still_bounded(client: Client, opportunity: Opportunity) -> None:
-    """The pasted ad is 1870 characters in the sample export, so it gets more room (§4.8)."""
+    """The pasted ad is 1870 characters in the sample export, so it gets more room."""
     html = client.get(
         f"/opportunities/{opportunity.pk}/field/job_description", headers=HTMX
     ).content.decode()

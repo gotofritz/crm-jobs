@@ -1,15 +1,15 @@
-"""The views — fetch and render, no business rules (plan 001 §6.3).
+"""The views — fetch and render, no business rules.
 
 Two rules shape every mutation here.
 
 A mutation answers with the row it changed, because that is the cheapest
 correct swap; it answers with the whole board only when the change moved rows
-about, which the sort in §4.5 can do from a single step (AGENTS.md, "Django").
+about, which the sort can do from a single step (AGENTS.md, "Django").
 `_order_of_the_board` is how that is decided — the order is read before and
 after, and the two are compared.
 
 And every route works without the script. htmx is an enhancement, exactly as
-`board.js` is (§7): the same POST from a plain form redirects to the board, and
+`board.js` is: the same POST from a plain form redirects to the board, and
 the same GET without htmx returns a whole page rather than a bare partial.
 """
 
@@ -50,7 +50,7 @@ def healthz(_request: HtmxHttpRequest) -> HttpResponse:
 
 
 def _names(model: type[models.Model], /) -> list[str]:
-    """The names a `<datalist>` suggests — what replaces a management screen (§6.9)."""
+    """The names a `<datalist>` suggests — what replaces a management screen."""
     return list(model._default_manager.order_by("name").values_list("name", flat=True))
 
 
@@ -84,7 +84,7 @@ ARCHIVE_URL = "/archive/"
 
 
 def _mode_of(request: HtmxHttpRequest) -> str:
-    """Which page a request came from: `"archive"` or `"board"` (plan 006).
+    """Which page a request came from: `"archive"` or `"board"`.
 
     An out-of-band fragment has no other way to know whose header it is
     replacing, so it reads the page the htmx request was made from.
@@ -94,7 +94,7 @@ def _mode_of(request: HtmxHttpRequest) -> str:
 
 
 def _counts(request: HtmxHttpRequest) -> dict[str, Any]:
-    """What the header prints: how much is live, and how much is put away (§6.5)."""
+    """What the header prints: how much is live, and how much is put away."""
     return {
         "live_count": Opportunity.objects.live().count(),
         "archived_count": Opportunity.objects.archived().count(),
@@ -103,7 +103,7 @@ def _counts(request: HtmxHttpRequest) -> dict[str, Any]:
 
 
 def _order_of_the_board() -> list[int]:
-    """The live rows, in board order (§4.5), as the ids alone.
+    """The live rows, in board order, as the ids alone.
 
     Read before and after a mutation: if the two differ the board has to
     re-render, and if they match the changed row is swap enough.
@@ -117,7 +117,7 @@ def _board_context(*, new_pk: int | None = None, mode: str = "board") -> dict[st
     `live_count` is the length of the list already in hand, not a second
     `COUNT(*)`: the board costs a fixed number of queries however many rows it
     has, and that is a property the suite asserts. The archive page does the
-    same with `archived_count`. `mode` is `"board"` or `"archive"` (plan 006).
+    same with `archived_count`. `mode` is `"board"` or `"archive"`.
     """
     if mode == "archive":
         rows = list(Opportunity.objects.archived().in_archive_order())
@@ -135,7 +135,7 @@ def _board_context(*, new_pk: int | None = None, mode: str = "board") -> dict[st
 
 
 def _board_url(new_pk: int | None) -> str:
-    """Where a scriptless POST lands: the board, pointed at the row it just made (§6.6)."""
+    """Where a scriptless POST lands: the board, pointed at the row it just made."""
     return "/" if new_pk is None else f"/?new={new_pk}"
 
 
@@ -150,7 +150,7 @@ def _board_swap(
 
 
 def _row_swap(request: HtmxHttpRequest, opportunity: Opportunity, **extra: Any) -> HttpResponse:
-    """Re-render one row, which is what `hx-target="#opportunity-<id>"` expects (§7)."""
+    """Re-render one row, which is what `hx-target="#opportunity-<id>"` expects."""
     fresh = Opportunity.objects.filter(pk=opportunity.pk).in_board_order()[0]
     response = render(
         request, "jobs/_row_swap.html", {"opportunity": fresh} | extra | _counts(request)
@@ -163,7 +163,7 @@ def _row_swap(request: HtmxHttpRequest, opportunity: Opportunity, **extra: Any) 
 
 
 def _row_gone(request: HtmxHttpRequest) -> HttpResponse:
-    """Answer a delete or an archive: nothing to put where the row was (§7).
+    """Answer a delete or an archive: nothing to put where the row was.
 
     The body holds the out-of-band extras only, so htmx has nothing left for the
     swap itself and takes the row out.
@@ -191,7 +191,7 @@ def _blank(request: HtmxHttpRequest, template: str, **context: Any) -> HttpRespo
 
     The same markup an edit produces, because there is one way a card looks
     while it is being filled in. Without htmx it gets a page to stand on, the
-    way every other partial does (§7).
+    way every other partial does.
     """
     full = context | {"datalists": _datalists(context["form"])}
     if request.htmx:
@@ -210,11 +210,11 @@ def new_cancel(_request: HtmxHttpRequest) -> HttpResponse:
 
 @require_GET
 def board(request: HtmxHttpRequest) -> HttpResponse:
-    """The whole app: one row per live opportunity, in §4.5 order (§7).
+    """The whole app: one row per live opportunity, in board order.
 
     Archived rows are not shown here, only counted, with a link to `/archive/`
-    (plan 006) — not seeing them is the point of archiving (§6.5). `?new=<id>` marks a row the previous
-    request created, so the highlight survives a scriptless page load (§6.6).
+    — not seeing them is the point of archiving. `?new=<id>` marks a row the previous
+    request created, so the highlight survives a scriptless page load.
     """
     raw = request.GET.get("new", "")
     return render(
@@ -224,7 +224,7 @@ def board(request: HtmxHttpRequest) -> HttpResponse:
 
 @require_GET
 def archive_board(request: HtmxHttpRequest) -> HttpResponse:
-    """The board again, showing what has been put away, newest first (plan 006)."""
+    """The board again, showing what has been put away, newest first."""
     return render(request, "jobs/board.html", _board_context(mode="archive"))
 
 
@@ -233,13 +233,13 @@ def archive_board(request: HtmxHttpRequest) -> HttpResponse:
 
 @require_GET
 def opportunity_new(request: HtmxHttpRequest) -> HttpResponse:
-    """The empty opportunity form (§7)."""
+    """The empty opportunity form."""
     return _blank(request, "jobs/_new_opportunity_row.html", form=OpportunityForm())
 
 
 @require_POST
 def opportunity_create(request: HtmxHttpRequest) -> HttpResponse:
-    """Create an opportunity and, with it, its first step (§4.4)."""
+    """Create an opportunity and, with it, its first step."""
     order_before = _order_of_the_board()
     form = OpportunityForm(data=request.POST)
     if not form.is_valid():
@@ -252,7 +252,7 @@ def opportunity_create(request: HtmxHttpRequest) -> HttpResponse:
 
 @require_POST
 def opportunity_delete(request: HtmxHttpRequest, pk: int) -> HttpResponse:
-    """Remove an opportunity and its steps and notes with it (§7)."""
+    """Remove an opportunity and its steps and notes with it."""
     get_object_or_404(Opportunity, pk=pk).delete()
     return _row_gone(request) if request.htmx else redirect("/")
 
@@ -262,7 +262,7 @@ def opportunity_delete(request: HtmxHttpRequest, pk: int) -> HttpResponse:
 
 @require_POST
 def opportunity_archive(request: HtmxHttpRequest, pk: int) -> HttpResponse:
-    """One timestamp. That is the whole mechanism (§6.5)."""
+    """One timestamp. That is the whole mechanism."""
     opportunity = get_object_or_404(Opportunity, pk=pk)
     opportunity.archived_at = timezone.now()
     opportunity.save(update_fields=["archived_at"])
@@ -271,11 +271,11 @@ def opportunity_archive(request: HtmxHttpRequest, pk: int) -> HttpResponse:
 
 @require_POST
 def opportunity_unarchive(request: HtmxHttpRequest, pk: int) -> HttpResponse:
-    """Clear the timestamp and the row is live again (§6.5).
+    """Clear the timestamp and the row is live again.
 
     The board re-renders rather than the row: the row is not on the page to be
     swapped, because the board shows live opportunities only. From the archive
-    page the row is simply taken out (plan 006).
+    page the row is simply taken out.
     """
     opportunity = get_object_or_404(Opportunity, pk=pk)
     opportunity.archived_at = None
@@ -294,7 +294,7 @@ BULK_ACTIONS = {"archive": "live", "unarchive": "archived"}
 
 @require_POST
 def opportunity_bulk(request: HtmxHttpRequest) -> HttpResponse:
-    """Archive or unarchive the ticked rows (plan 006).
+    """Archive or unarchive the ticked rows.
 
     Replaces "archive everything live": select all, then archive, is the same
     thing. Already-archived rows keep the timestamp that says which burst they
@@ -326,7 +326,7 @@ def note_new(request: HtmxHttpRequest, pk: int) -> HttpResponse:
 
 @require_POST
 def note_create(request: HtmxHttpRequest, pk: int) -> HttpResponse:
-    """Write a note on an opportunity. Notes do not affect the sort (§4.5)."""
+    """Write a note on an opportunity. Notes do not affect the sort."""
     opportunity = get_object_or_404(Opportunity, pk=pk)
     order_before = _order_of_the_board()
     form = NoteForm(data=request.POST, opportunity=opportunity)
@@ -365,7 +365,7 @@ def _field_form(obj: Any, field: str, data: Any = None) -> Any:
     """The narrowed form for one value, or 404 if that value is not editable.
 
     The whitelist lives in `forms.EDITABLE`, so naming `archived_at` in a URL
-    gets a 404 rather than a way round the archive action (§6.5).
+    gets a 404 rather than a way round the archive action.
     """
     form_class = FIELD_FORMS[_kind_of(obj)][1]
     kwargs: dict[str, Any] = {"instance": obj, "only": field, "data": data}
@@ -422,7 +422,7 @@ def field(request: HtmxHttpRequest, kind: str, pk: int, field: str) -> HttpRespo
     value is what a `GET` replaces and what a `POST` puts back.
 
     A save re-renders the whole board instead when the change moved rows about,
-    which a step's state or date can do (§4.5), and the row when the value
+    which a step's state or date can do, and the row when the value
     belongs to a step. The value alone is swap enough for everything else.
     """
     obj = _fetch(kind, pk)
@@ -440,9 +440,9 @@ def field(request: HtmxHttpRequest, kind: str, pk: int, field: str) -> HttpRespo
     if _order_of_the_board() != order_before:
         return _board_swap(request)
     if isinstance(saved, Step):
-        # A step's card carries `data-state`, which is what CSS colours it by
-        # (§6.3), and its place in the track comes from that state's group
-        # (§4.5). Neither is inside the value, so swapping the value alone
+        # A step's card carries `data-state`, which is what CSS colours it by,
+        # and its place in the track comes from that state's group.
+        # Neither is inside the value, so swapping the value alone
         # leaves a card the wrong colour, in the wrong place, until the page is
         # reloaded. The row is the smallest thing that is certainly right.
         return _row_swap(request, saved.opportunity)
@@ -521,7 +521,7 @@ def card_edit(request: HtmxHttpRequest, kind: str, pk: int) -> HttpResponse:
 
 @require_GET
 def step_new(request: HtmxHttpRequest, pk: int) -> HttpResponse:
-    """The empty step form, opened on an opportunity (§7)."""
+    """The empty step form, opened on an opportunity."""
     opportunity = get_object_or_404(Opportunity, pk=pk)
     return _blank(
         request,
@@ -533,7 +533,7 @@ def step_new(request: HtmxHttpRequest, pk: int) -> HttpResponse:
 
 @require_POST
 def step_create(request: HtmxHttpRequest, pk: int) -> HttpResponse:
-    """Add a step. A new step is the commonest thing that re-sorts the board (§4.5)."""
+    """Add a step. A new step is the commonest thing that re-sorts the board."""
     opportunity = get_object_or_404(Opportunity, pk=pk)
     order_before = _order_of_the_board()
     form = StepForm(data=request.POST, opportunity=opportunity)
@@ -546,7 +546,7 @@ def step_create(request: HtmxHttpRequest, pk: int) -> HttpResponse:
 
 @require_POST
 def step_delete(request: HtmxHttpRequest, pk: int) -> HttpResponse:
-    """Remove one step. The opportunity stays, so its row comes back (§7)."""
+    """Remove one step. The opportunity stays, so its row comes back."""
     step = get_object_or_404(Step, pk=pk)
     opportunity = step.opportunity
     order_before = _order_of_the_board()
@@ -575,7 +575,7 @@ def _leads_page(
 
 @require_GET
 def leads(request: HtmxHttpRequest) -> HttpResponse:
-    """Places to look for future opportunities, newest first (plan 010)."""
+    """Places to look for future opportunities, newest first."""
     return _leads_page(request)
 
 

@@ -6,7 +6,7 @@ whole-object form fed one field would reject the row for the five fields the
 browser never sent.
 
 The narrowing is a whitelist rather than a filter. `archived_at` is how the
-archive works (§6.5) and the timestamps are the model's own, so neither is
+archive works and the timestamps are the model's own, so neither is
 reachable by naming it in a URL.
 """
 
@@ -55,7 +55,7 @@ def test_a_narrowed_form_does_not_touch_the_company(opportunity: Opportunity) ->
 def test_the_company_field_still_resolves_when_it_is_the_one_edited(
     opportunity: Opportunity,
 ) -> None:
-    """Narrowing must not cost the free-text resolution (§6.9)."""
+    """Narrowing must not cost the free-text resolution."""
     form = OpportunityForm(
         data={"company": "Northwind Analytics"}, instance=opportunity, only="company"
     )
@@ -142,9 +142,10 @@ def test_a_note_body_is_editable_on_its_own(opportunity: Opportunity) -> None:
 # --- The whitelist ---------------------------------------------------------
 
 
+# @openspec editing#field-not-on-the-list
 @pytest.mark.parametrize("field", ["archived_at", "created_at", "updated_at", "pk", "id"])
 def test_the_archive_and_the_timestamps_are_not_editable_fields(field: str) -> None:
-    """Archiving is its own action (§6.5), and a timestamp is the model's to set."""
+    """Archiving is its own action, and a timestamp is the model's to set."""
     assert field not in EDITABLE[Opportunity]
 
 
@@ -154,7 +155,7 @@ def test_every_editable_field_can_be_narrowed_to(opportunity: Opportunity, field
 
     Narrowed rather than whole, because the two are not the same set: the pasted
     ad is editable on the board and still absent from the form used to create a
-    row (§4.8).
+    row.
     """
     assert list(OpportunityForm(instance=opportunity, only=field).fields) == [field]
 

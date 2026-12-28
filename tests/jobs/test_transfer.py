@@ -1,4 +1,4 @@
-"""Moving the board in and out as rows of text — plan 005 §6, phases 3 to 5.
+"""Moving the board in and out as rows of text.
 
 `transfer.py` works on dicts of strings, so none of this touches a file; the
 commands' own tests cover that.
@@ -35,6 +35,7 @@ MINIMAL = {
 }
 
 
+# @openspec import-export#export
 @pytest.mark.usefixtures("demo_board")
 def test_export_has_a_table_per_kind_of_row_with_its_columns() -> None:
     """Every table, every column, in the order the spec names them."""
@@ -47,6 +48,7 @@ def test_export_has_a_table_per_kind_of_row_with_its_columns() -> None:
         assert list(rows[0]) == [*TABLES[name].required, *TABLES[name].optional], name
 
 
+# @openspec import-export#rows-that-belong-together
 @pytest.mark.usefixtures("demo_board")
 def test_export_points_at_rows_by_natural_key_never_by_id() -> None:
     """A step names its opportunity by company, title and date."""
@@ -64,6 +66,7 @@ def test_export_is_the_same_twice() -> None:
     assert export_tables() == export_tables()
 
 
+# @openspec import-export#archived-opportunity
 @pytest.mark.usefixtures("demo_board")
 def test_an_archived_opportunity_is_exported_with_its_date() -> None:
     """Live rows leave the cell empty."""
@@ -73,9 +76,10 @@ def test_an_archived_opportunity_is_exported_with_its_date() -> None:
     assert "" in stamps
 
 
+# @openspec import-export#empty-database
 @BOTH
 def test_a_round_trip_into_an_empty_database_exports_the_same_tables() -> None:
-    """Demo board → export → import into an empty database → export (plan 005 §1)."""
+    """Demo board → export → import into an empty database → export."""
     seed_demo()
     Lead.objects.create(name="Older", url="https://a.example", notes="- first")
     Lead.objects.create(name="Newer", url="https://b.example")
@@ -88,6 +92,7 @@ def test_a_round_trip_into_an_empty_database_exports_the_same_tables() -> None:
     assert export_tables(using="demo") == first
 
 
+# @openspec demo-data#demo-database
 @BOTH
 def test_import_with_using_writes_nowhere_else() -> None:
     """`--demo` must not touch the live database."""
@@ -122,6 +127,7 @@ def test_an_archived_row_is_imported_archived() -> None:
     assert Opportunity.objects.archived().count() == 1
 
 
+# @openspec import-export#changed-since
 @pytest.mark.django_db
 def test_existing_rows_are_skipped_and_never_updated() -> None:
     """A stale file must not undo an edit made on the board since."""
@@ -139,6 +145,7 @@ def test_existing_rows_are_skipped_and_never_updated() -> None:
     assert Opportunity.objects.get().job_description == "edited on the board"
 
 
+# @openspec import-export#again
 @pytest.mark.usefixtures("demo_board")
 def test_importing_the_same_tables_twice_creates_nothing_the_second_time() -> None:
     """Everything is skipped, rows of every kind."""
@@ -152,6 +159,7 @@ def test_importing_the_same_tables_twice_creates_nothing_the_second_time() -> No
     assert counts() == before
 
 
+# @openspec import-export#bad-rows
 @pytest.mark.django_db
 def test_every_problem_is_reported_with_its_line_and_column_and_nothing_is_written() -> None:
     """All or nothing: the good row above the bad ones is not kept."""
@@ -171,6 +179,7 @@ def test_every_problem_is_reported_with_its_line_and_column_and_nothing_is_writt
     assert not Company.objects.filter(name="Initech").exists()
 
 
+# @openspec import-export#unknown-state
 @pytest.mark.django_db
 def test_an_unknown_state_slug_is_a_problem_not_a_new_state() -> None:
     """States need a group and a rank, which is a decision in code."""
@@ -189,6 +198,7 @@ def test_an_unknown_state_slug_is_a_problem_not_a_new_state() -> None:
     assert not State.objects.filter(slug="made-up").exists()
 
 
+# @openspec import-export#step-on-its-own
 @pytest.mark.django_db
 def test_a_step_whose_opportunity_is_nowhere_is_a_problem() -> None:
     """Neither in the files nor already on the board."""
@@ -252,6 +262,7 @@ def test_steps_notes_and_contacts_arrive_with_their_opportunity() -> None:
     assert Note.objects.get().created_at == dt.datetime(2026, 3, 4, 9, tzinfo=dt.UTC)
 
 
+# @openspec import-export#dry-run
 @BOTH
 def test_a_dry_run_reports_what_a_real_run_would_and_writes_nothing() -> None:
     """It is the real import, rolled back, so the preview cannot differ."""

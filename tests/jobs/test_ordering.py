@@ -1,8 +1,8 @@
-"""Ordering rules ported from the GAS app — plan 001 §4.5.
+"""Ordering rules ported from the GAS app.
 
 Every rule is checked without a database — that is what the rules being pure
 functions buys. The `in_board_order` and `in_archive_order` tests are the only
-ones that need one (§6.3).
+ones that need one.
 """
 
 import datetime as dt
@@ -31,7 +31,7 @@ def make_step(
     time: str | None = None,
     title: str = "",
 ) -> Step:
-    """An unsaved step built from the four things §4.5 keys on."""
+    """An unsaved step built from the four things the order keys on."""
     return Step(
         state=State(
             slug=f"state-{sort_order}",
@@ -46,7 +46,7 @@ def make_step(
 
 
 def add_step(opportunity: Opportunity, *, slug: str, date: str) -> Step:
-    """A saved step in one of the seeded states (§6.1)."""
+    """A saved step in one of the seeded states."""
     return Step.objects.create(
         opportunity=opportunity,
         state=State.objects.get(slug=slug),
@@ -66,22 +66,23 @@ def key_for(case: tuple[str, int, str]) -> tuple[int, int, int, float]:
 
 
 def test_group_rank_puts_attention_above_due_above_complete() -> None:
-    """§4.5 ranks the three groups 3, 2, 1."""
+    """The three groups rank 3, 2, 1."""
     assert GROUP_RANK[Group.ATTENTION] == 3
     assert GROUP_RANK[Group.DUE] == 2
     assert GROUP_RANK[Group.COMPLETE] == 1
 
 
 def test_group_rank_covers_every_group() -> None:
-    """Adding a group means deciding where it ranks, so drift has to fail loudly (§6.1)."""
+    """Adding a group means deciding where it ranks, so drift has to fail loudly."""
     assert set(GROUP_RANK) == set(Group.values)
 
 
 def test_an_unknown_group_is_unranked() -> None:
-    """§4.5: anything else ranks -1, below every known group."""
+    """Anything else ranks -1, below every known group."""
     assert group_rank("MYSTERY") == UNRANKED
 
 
+# @openspec steps#pending-before-settled
 @pytest.mark.parametrize(
     ("unsorted", "expected"),
     [
@@ -92,38 +93,42 @@ def test_an_unknown_group_is_unranked() -> None:
     ],
 )
 def test_steps_sort_by_group_rank_descending(unsorted: list[str], expected: list[str]) -> None:
-    """§4.5 rule 1 for steps: the most urgent group comes first."""
+    """Rule 1 for steps: the most urgent group comes first."""
     steps = [make_step(group=group) for group in unsorted]
 
     assert [step.state.group for step in sort_steps(steps)] == expected
 
 
+# @openspec steps#several-pending
 def test_steps_tie_break_on_timestamp_ascending() -> None:
-    """§4.5 rule 2: inside a group, oldest first — the most overdue is the most urgent (§6.2)."""
+    """Rule 2: inside a group, oldest first — the most overdue is the most urgent."""
     late = make_step(group=Group.DUE, date="2026-03-02")
     early = make_step(group=Group.DUE, date="2026-03-01")
 
     assert sort_steps([late, early]) == [early, late]
 
 
+# @openspec steps#several-settled
 def test_complete_steps_tie_break_on_timestamp_descending() -> None:
-    """§4.5 rule 2 inverted: nothing is pending, so newest-touched first (§6.2)."""
+    """Rule 2 inverted: nothing is pending, so newest-touched first."""
     old = make_step(group=Group.COMPLETE, date="2026-03-01")
     recent = make_step(group=Group.COMPLETE, date="2026-03-02")
 
     assert sort_steps([old, recent]) == [recent, old]
 
 
+# @openspec steps#same-day
 def test_steps_tie_break_on_the_time_as_well_as_the_date() -> None:
-    """§4.5 keys on `date` + `time`, not on the date alone."""
+    """The order keys on `date` + `time`, not on the date alone."""
     evening = make_step(group=Group.DUE, date="2026-03-01", time="18:00")
     morning = make_step(group=Group.DUE, date="2026-03-01", time="09:00")
 
     assert sort_steps([evening, morning]) == [morning, evening]
 
 
+# @openspec steps#same-day
 def test_a_step_with_no_time_counts_as_midnight() -> None:
-    """The GAS app stored ':' for an empty time and parsed it as the start of the day (§4.5)."""
+    """The GAS app stored ':' for an empty time and parsed it as the start of the day."""
     timed = make_step(group=Group.DUE, date="2026-03-01", time="00:01")
     untimed = make_step(group=Group.DUE, date="2026-03-01")
 
@@ -131,7 +136,7 @@ def test_a_step_with_no_time_counts_as_midnight() -> None:
 
 
 def test_steps_with_equal_timestamps_keep_their_input_order() -> None:
-    """Nothing is left to sort on, so the sort is stable rather than arbitrary (§4.5)."""
+    """Nothing is left to sort on, so the sort is stable rather than arbitrary."""
     first = make_step(group=Group.DUE, date="2026-03-01", time="09:00", title="first")
     second = make_step(group=Group.DUE, date="2026-03-01", time="09:00", title="second")
 
@@ -140,7 +145,7 @@ def test_steps_with_equal_timestamps_keep_their_input_order() -> None:
 
 
 def test_top_step_is_the_one_sorting_first() -> None:
-    """An opportunity is keyed on the step §4.5 leaves at the front (§4.5, `Pool`)."""
+    """An opportunity is keyed on the step the sort leaves at the front (`Pool`)."""
     complete = make_step(group=Group.COMPLETE)
     attention = make_step(group=Group.ATTENTION)
 
@@ -148,15 +153,17 @@ def test_top_step_is_the_one_sorting_first() -> None:
 
 
 def test_top_step_of_an_opportunity_with_no_steps_is_none() -> None:
-    """Nothing has happened yet, and §4.5 rule 1 has a place for that."""
+    """Nothing has happened yet, and rule 1 has a place for that."""
     assert top_step([]) is None
 
 
+# @openspec board#nothing-recorded-yet
 def test_an_opportunity_with_no_steps_sorts_before_every_other() -> None:
-    """§4.5 rule 1 for opportunities: no steps sorts first."""
+    """Rule 1 for opportunities: no steps sorts first."""
     assert opportunity_sort_key(None) < opportunity_sort_key(make_step(group=Group.ATTENTION))
 
 
+# @openspec board#same-group
 @pytest.mark.parametrize(
     ("first", "second"),
     [
@@ -190,12 +197,13 @@ def test_an_opportunity_with_no_steps_sorts_before_every_other() -> None:
 def test_opportunity_sort_key_applies_each_rule_in_turn(
     first: tuple[str, int, str], second: tuple[str, int, str]
 ) -> None:
-    """§4.5 for opportunities, one case per rule, keyed on the top step."""
+    """The rules for opportunities, one case per rule, keyed on the top step."""
     assert key_for(first) < key_for(second)
 
 
+# @openspec board#attention-first
 def test_in_board_order_applies_the_rules_end_to_end(company: Company) -> None:
-    """The queryset method is the board's one ordering entry point (§4.5)."""
+    """The queryset method is the board's one ordering entry point."""
     add_opportunity(company, title="stepless")
     overdue = add_opportunity(company, title="overdue")
     add_step(overdue, slug="overdue", date="2026-02-01")
@@ -211,8 +219,9 @@ def test_in_board_order_applies_the_rules_end_to_end(company: Company) -> None:
     assert [row.title for row in ordered] == ["stepless", "overdue", "due", "accepted", "ghosted"]
 
 
+# @openspec board#several-steps
 def test_in_board_order_keys_an_opportunity_on_its_top_step(company: Company) -> None:
-    """The key is the step §4.5 sorts to the front, not the newest one (§4.5, `Pool`)."""
+    """The key is the step the sort puts at the front, not the newest one (`Pool`)."""
     calm = add_opportunity(company, title="calm")
     add_step(calm, slug="going-well", date="2026-06-01")
     alarmed = add_opportunity(company, title="alarmed")
@@ -227,7 +236,7 @@ def test_in_board_order_keys_an_opportunity_on_its_top_step(company: Company) ->
 def test_in_board_order_loads_steps_and_states_up_front(
     company: Company, django_assert_num_queries: DjangoAssertNumQueries
 ) -> None:
-    """Prefetching is what stops the sort reaching back into the database per row (§4.5).
+    """Prefetching is what stops the sort reaching back into the database per row.
 
     Rows, steps, states, the contacts a step card prints and the notes a
     summary card prints: five queries however many opportunities the board
@@ -243,8 +252,9 @@ def test_in_board_order_loads_steps_and_states_up_front(
         ] == ["Due", "Due", "Due"]
 
 
+# @openspec archive#order
 def test_in_archive_order_is_most_recently_archived_first(company: Company) -> None:
-    """Urgency is meaningless once nothing is pending; which burst this was is not (§6.5)."""
+    """Urgency is meaningless once nothing is pending; which burst this was is not."""
     now = timezone.now()
     older = Opportunity.objects.create(
         company=company,
@@ -264,6 +274,7 @@ def make_note(*, body: str, written: str) -> Note:
     return Note(body=body, created_at=dt.datetime.fromisoformat(written))
 
 
+# @openspec notes#three-notes
 def test_notes_are_newest_first() -> None:
     """Unlike steps, notes have one order and no groups: the last thing written is read first."""
     oldest = make_note(body="applied on a whim", written="2026-01-02T09:00")
@@ -287,16 +298,14 @@ def test_sorting_no_notes_is_not_an_error() -> None:
     assert sort_notes([]) == []
 
 
+# @openspec steps#pending-before-settled
 def test_a_due_step_outranks_a_later_complete_one() -> None:
-    """A track is not in date order, and is not meant to be (§4.5).
+    """A track is not in date order, and is not meant to be.
 
     Reported as a bug: a TENTATIVE step on the 17th sits left of a BAD_FEELING
     one on the 20th. That is the rule working. Group rank comes first and the
     date only breaks a tie, so the leftmost card is the one that still wants
     something rather than the one that happened last.
-
-    §7 used to claim "newest first, oldest right" and §4.4 "the newest step
-    sits leftmost"; both now say what this asserts.
     """
     tentative = make_step(group="DUE", date="2026-09-17", sort_order=4)
     bad_feeling = make_step(group="COMPLETE", date="2026-09-20", sort_order=7)

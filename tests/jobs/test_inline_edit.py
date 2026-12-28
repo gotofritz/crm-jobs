@@ -51,6 +51,7 @@ def field_url(opportunity: Opportunity, field: str) -> str:
 # --- Opening a value -------------------------------------------------------
 
 
+# @openspec editing#one-value#opened
 def test_following_a_value_opens_an_input(client: Client, opportunity: Opportunity) -> None:
     """`GET .../field/title` swaps the title for something to type in."""
     response = client.get(field_url(opportunity, "title"), headers=HTMX)
@@ -61,6 +62,7 @@ def test_following_a_value_opens_an_input(client: Client, opportunity: Opportuni
     assert 'name="title"' in body
 
 
+# @openspec editing#one-value#opened
 def test_the_input_opens_on_the_stored_value(client: Client, opportunity: Opportunity) -> None:
     """An edit is a correction, not a retype."""
     body = client.get(field_url(opportunity, "title"), headers=HTMX).content.decode()
@@ -68,6 +70,7 @@ def test_the_input_opens_on_the_stored_value(client: Client, opportunity: Opport
     assert "Staff Software Engineer" in body
 
 
+# @openspec editing#one-value#opened
 def test_only_that_field_is_offered(client: Client, opportunity: Opportunity) -> None:
     """Clicking the title opens the title, and nothing else on the row."""
     body = client.get(field_url(opportunity, "title"), headers=HTMX).content.decode()
@@ -76,8 +79,9 @@ def test_only_that_field_is_offered(client: Client, opportunity: Opportunity) ->
     assert 'name="date"' not in body
 
 
+# @openspec editing#field-not-on-the-list
 def test_a_field_outside_the_whitelist_is_a_404(client: Client, opportunity: Opportunity) -> None:
-    """Archiving is its own action, and naming it in a URL must not reach it (§6.5)."""
+    """Archiving is its own action, and naming it in a URL must not reach it."""
     assert client.get(field_url(opportunity, "archived_at"), headers=HTMX).status_code == 404
     assert client.post(field_url(opportunity, "archived_at"), {}, headers=HTMX).status_code == 404
 
@@ -85,6 +89,7 @@ def test_a_field_outside_the_whitelist_is_a_404(client: Client, opportunity: Opp
 # --- Saving ----------------------------------------------------------------
 
 
+# @openspec editing#saved
 def test_saving_a_value_writes_it(client: Client, opportunity: Opportunity) -> None:
     """`POST .../field/title` saves that field."""
     response = client.post(
@@ -96,6 +101,7 @@ def test_saving_a_value_writes_it(client: Client, opportunity: Opportunity) -> N
     assert opportunity.title == "Principal Engineer"
 
 
+# @openspec editing#saved
 def test_saving_a_value_swaps_the_value_back(client: Client, opportunity: Opportunity) -> None:
     """What comes back is the value again, ready to be clicked a second time."""
     body = client.post(
@@ -106,6 +112,7 @@ def test_saving_a_value_swaps_the_value_back(client: Client, opportunity: Opport
     assert "<form" not in body
 
 
+# @openspec editing#saved
 def test_saving_one_value_leaves_the_others_alone(client: Client, opportunity: Opportunity) -> None:
     """The browser sent one field; the row must keep the rest."""
     before = (opportunity.date, opportunity.company.pk)
@@ -117,7 +124,7 @@ def test_saving_one_value_leaves_the_others_alone(client: Client, opportunity: O
 
 
 def test_a_typed_company_still_resolves(client: Client, opportunity: Opportunity) -> None:
-    """The free-text picklists work the same in place as they did on the form (§6.9)."""
+    """The free-text picklists work the same in place as they did on the form."""
     client.post(field_url(opportunity, "company"), {"company": "Northwind Analytics"}, headers=HTMX)
     opportunity.refresh_from_db()
 
@@ -126,13 +133,14 @@ def test_a_typed_company_still_resolves(client: Client, opportunity: Opportunity
 
 
 def test_a_typed_source_still_resolves(client: Client, opportunity: Opportunity) -> None:
-    """Same for the source, created by typing it if it is new (§6.10)."""
+    """Same for the source, created by typing it if it is new."""
     client.post(field_url(opportunity, "source"), {"source": "Jobs board"}, headers=HTMX)
     opportunity.refresh_from_db()
 
     assert opportunity.source == Source.objects.get(name="Jobs board")
 
 
+# @openspec editing#one-value#not-valid
 def test_an_invalid_value_comes_back_as_the_input(client: Client, opportunity: Opportunity) -> None:
     """A required field left empty says so in place, and the row is not written."""
     response = client.post(field_url(opportunity, "title"), {"title": ""}, headers=HTMX)
@@ -153,11 +161,12 @@ def test_a_step_field_is_editable_in_place(client: Client, step: Step) -> None:
     assert step.title == "Rescheduled"
 
 
+# @openspec steps#row-moves
 @pytest.mark.usefixtures("opportunity")
 def test_changing_a_step_state_that_re_sorts_returns_the_board(
     client: Client, company: Company, step: Step
 ) -> None:
-    """A state is what the sort keys on, so changing one can move the row (§4.5)."""
+    """A state is what the sort keys on, so changing one can move the row."""
     other = Opportunity.objects.create(company=company, title="Other", date=dt.date(2026, 1, 6))
     Step.objects.create(
         opportunity=other, state=State.objects.get(slug="ghosted"), date=dt.date(2026, 1, 9)
@@ -172,6 +181,7 @@ def test_changing_a_step_state_that_re_sorts_returns_the_board(
     assert response.headers.get("HX-Retarget") == "#board"
 
 
+# @openspec notes#edited
 def test_a_note_body_is_editable_in_place(client: Client, note: Note) -> None:
     """A note is a row, and its body is a value on the card like any other."""
     response = client.post(
@@ -183,8 +193,9 @@ def test_a_note_body_is_editable_in_place(client: Client, note: Note) -> None:
     assert note.body == "Chased, no reply"
 
 
+# @openspec job-descriptions#edited-in-place
 def test_the_job_description_is_editable_in_place(client: Client, opportunity: Opportunity) -> None:
-    """The ad had a dialog of its own; now it is edited where it is shown (§4.4)."""
+    """The ad had a dialog of its own; now it is edited where it is shown."""
     response = client.post(
         field_url(opportunity, "job_description"),
         {"job_description": "Python, Django, Postgres."},
@@ -196,6 +207,7 @@ def test_the_job_description_is_editable_in_place(client: Client, opportunity: O
     assert opportunity.job_description == "Python, Django, Postgres."
 
 
+# @openspec editing#detail-of-the-company
 def test_a_company_detail_is_editable_in_place(client: Client, opportunity: Opportunity) -> None:
     """With no panel, the four optional company fields are edited on the card."""
     client.post(
@@ -211,6 +223,7 @@ def test_a_company_detail_is_editable_in_place(client: Client, opportunity: Oppo
 # --- Cancelling ------------------------------------------------------------
 
 
+# @openspec editing#escape
 def test_cancelling_gives_the_value_back(client: Client, opportunity: Opportunity) -> None:
     """Escape asks for the value again; nothing is written."""
     response = client.get(f"{field_url(opportunity, 'title')}/cancel", headers=HTMX)
@@ -222,7 +235,7 @@ def test_cancelling_gives_the_value_back(client: Client, opportunity: Opportunit
 
 
 def test_the_input_says_where_to_cancel_to(client: Client, opportunity: Opportunity) -> None:
-    """The script reads it off the form rather than rebuilding the URL (§7)."""
+    """The script reads it off the form rather than rebuilding the URL."""
     body = client.get(field_url(opportunity, "title"), headers=HTMX).content.decode()
 
     assert f"{field_url(opportunity, 'title')}/cancel" in body
@@ -232,7 +245,7 @@ def test_the_input_says_where_to_cancel_to(client: Client, opportunity: Opportun
 
 
 def test_the_ad_has_no_dialog_of_its_own(client: Client, opportunity: Opportunity) -> None:
-    """It is edited where it is shown, like every other value (§4.4)."""
+    """It is edited where it is shown, like every other value."""
     path = f"/opportunities/{opportunity.pk}/description/edit"
 
     assert client.get(path, headers=HTMX).status_code == 404
@@ -256,9 +269,10 @@ def test_a_value_needs_no_button_to_edit_it(client: Client) -> None:
 # --- Without the script ----------------------------------------------------
 
 
+# @openspec without-javascript#editing-a-value
 @pytest.mark.usefixtures("opportunity")
 def test_a_value_is_a_link_without_the_script(client: Client) -> None:
-    """No script, no swap — so following it has to go somewhere that works (§7)."""
+    """No script, no swap — so following it has to go somewhere that works."""
     html = client.get("/").content.decode()
     value = re.search(r"<a[^>]*class=\"[^\"]*editable[^\"]*\"[^>]*>", html)
 
@@ -266,6 +280,7 @@ def test_a_value_is_a_link_without_the_script(client: Client) -> None:
     assert "href=" in value[0]
 
 
+# @openspec without-javascript#editing-a-value
 def test_a_plain_get_of_a_field_returns_a_page(client: Client, opportunity: Opportunity) -> None:
     """Following that link without htmx gives a page with the one field on it."""
     response = client.get(field_url(opportunity, "title"))
@@ -274,6 +289,7 @@ def test_a_plain_get_of_a_field_returns_a_page(client: Client, opportunity: Oppo
     assert "<!doctype html>" in response.content.decode().lower()
 
 
+# @openspec without-javascript#editing-a-value
 def test_a_plain_post_of_a_field_redirects_to_the_board(
     client: Client, opportunity: Opportunity
 ) -> None:
@@ -287,7 +303,7 @@ def test_a_plain_post_of_a_field_redirects_to_the_board(
 def test_editing_the_first_opportunity_updates_rather_than_duplicates(
     client: Client, opportunity: Opportunity
 ) -> None:
-    """The §4.6 falsy-index bug, as a regression test against the in-place edit.
+    """The falsy-index bug, as a regression test against the in-place edit.
 
     The GAS app tested `if (data.id)`, and index `0` is falsy, so editing the
     first row silently created a second. The primary key is in the URL now, so
@@ -315,6 +331,7 @@ def test_editing_a_value_keeps_the_ones_beside_it(client: Client, opportunity: O
 # --- What the script adds --------------------------------------------------
 
 
+# @openspec editing#saved
 def test_the_input_commits_on_blur_and_on_enter(client: Client, opportunity: Opportunity) -> None:
     """No save button: typing and leaving is the whole interaction."""
     body = client.get(field_url(opportunity, "title"), headers=HTMX).content.decode()
@@ -328,6 +345,7 @@ def test_the_input_commits_on_blur_and_on_enter(client: Client, opportunity: Opp
     assert "submit" in body
 
 
+# @openspec editing#escape
 def test_escape_is_handled_by_the_one_script(board_js: str) -> None:
     """The cancel is behaviour, so it lives in board.js rather than in an attribute."""
     assert "Escape" in board_js
@@ -335,6 +353,7 @@ def test_escape_is_handled_by_the_one_script(board_js: str) -> None:
     assert "dataset.cancel" in board_js
 
 
+# @openspec editing#escape
 def test_escape_puts_the_typed_value_back_first(board_js: str) -> None:
     """Blur fires as the input goes away, and a cancelled edit must not save.
 
@@ -346,7 +365,7 @@ def test_escape_puts_the_typed_value_back_first(board_js: str) -> None:
 
 @pytest.mark.usefixtures("opportunity")
 def test_a_value_carries_no_appearance(client: Client) -> None:
-    """`editable` is identity; what it looks like is the stylesheet's (§6.3)."""
+    """`editable` is identity; what it looks like is the stylesheet's."""
     html = client.get("/").content.decode()
     value = re.search(r"<a[^>]*class=\"[^\"]*editable[^\"]*\"[^>]*>", html)
 

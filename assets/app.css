@@ -2,8 +2,7 @@
 
    Tailwind supplies the reset and the build; the two layers below are the
    project's own CSS. Templates carry semantic class names and data attributes
-   only, never utilities, because appearance is not allowed in a template
-   (plan 001 §6.3). */
+   only, never utilities, because appearance is not allowed in a template. */
 
 /* `source(none)` turns off automatic content detection, which otherwise scans
    the project while the dev server is writing to it and rebuilds for changes

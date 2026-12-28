@@ -1,4 +1,4 @@
-"""Django settings — plan 001 §5.
+"""Django settings.
 
 Everything that differs between a laptop and the VPS is read from the
 environment (AGENTS.md, "Data & Secrets"); the defaults are the laptop. Running
@@ -38,7 +38,7 @@ CSRF_TRUSTED_ORIGINS = as_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 # Security
 # Caddy terminates TLS and redirects http to https one hop before Django, so
 # Django redirecting as well would buy nothing and loop unless it were told to
-# trust a proxy header (plan 001 §5). That is what security.W008 asks for, and
+# trust a proxy header. That is what security.W008 asks for, and
 # the only check silenced here.
 SECURE_SSL_REDIRECT = False
 SILENCED_SYSTEM_CHECKS = ["security.W008"]
@@ -63,7 +63,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     # Supplies `request.htmx`, which is how a view chooses a partial over a
-    # whole page (plan 001 §7). One small dependency, and it earns its place.
+    # whole page. One small dependency, and it earns its place.
     "django_htmx",
     "jobs",
 ]
@@ -115,7 +115,7 @@ DATABASE_PATH = Path(os.environ.get("DJANGO_DB_PATH", BASE_DIR.parent / "db.sqli
 
 # The board `make demo` rebuilds and serves. A second alias rather than a second
 # settings module, so a command can take `--demo` and pick a database by name
-# instead of mutating a path at runtime (plan 003 I4; the TSV import in plan 005
+# instead of mutating a path at runtime (the TSV import
 # is the next to use it). Under `make demo`,
 # DJANGO_DB_PATH points `default` at this same file, which is correct: the demo
 # database is the demo database however you arrive at it.

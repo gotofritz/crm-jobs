@@ -1,4 +1,4 @@
-"""The admin is the free CRUD backdoor while the real UI is built — plan 001 §6.9."""
+"""The admin is the free CRUD backdoor while the real UI is built."""
 
 import pytest
 from django.contrib import admin
@@ -18,19 +18,21 @@ from jobs.models import (
 )
 
 
+# @openspec contacts-and-employers#opening-the-admin
 @pytest.mark.parametrize(
     "model",
     [Company, Contact, Employment, Note, Opportunity, Sector, Source, State, Step],
 )
 def test_every_model_is_registered(model: type[Model]) -> None:
-    """Every model is reachable, including the archive until search exists (§6.5)."""
+    """Every model is reachable, including the archive until search exists."""
     assert admin.site.is_registered(model)
 
 
+# @openspec opportunities#in-the-admin
 def test_an_opportunity_and_its_first_step_are_created_together(
     admin_client: Client, company: Company, state: State
 ) -> None:
-    """Creating an opportunity in the admin also creates its steps (§6.9)."""
+    """Creating an opportunity in the admin also creates its steps."""
     response = admin_client.post(
         "/admin/jobs/opportunity/add/",
         {

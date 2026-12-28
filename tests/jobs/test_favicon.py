@@ -27,9 +27,10 @@ def test_the_board_names_an_icon() -> None:
     assert "icon.svg" in html
 
 
+# @openspec without-javascript#icon
 @pytest.mark.usefixtures("db")
 def test_the_icon_comes_from_static() -> None:
-    """Same rule as the stylesheet and the scripts: nothing off-site (§5)."""
+    """Same rule as the stylesheet and the scripts: nothing off-site."""
     html = Client().get("/").content.decode()
 
     assert "/static/icon.svg" in html

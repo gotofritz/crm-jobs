@@ -1,4 +1,4 @@
-"""`manage.py export_tsv <dir>` — write the board as one TSV per kind of row (plan 005)."""
+"""`manage.py export_tsv <dir>` — write the board as one TSV per kind of row."""
 
 from pathlib import Path
 from typing import Any

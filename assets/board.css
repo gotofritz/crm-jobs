@@ -1,4 +1,4 @@
-/* The board's layout contract — plan 001 §7.
+/* The board's layout contract.
 
    On a laptop: a fixed summary block, and a steps block whose track scrolls, so
    a long-running opportunity does not drag the whole page sideways. On a phone
@@ -25,8 +25,7 @@
   --tray-rule: #ddd;
   /* The page is the darker of the two, so the tray a row sits on reads against
      it. Going the other way — tinting the tray — would put it among the pale
-     end of the state palette, where UNREMARKABLE is #f5f5f5 and GHOSTED #e0e0e0
-     (§6.4). */
+     end of the state palette, where UNREMARKABLE is #f5f5f5 and GHOSTED #e0e0e0. */
   --page-bg: #eceded;
   --row-bg: #fafafa;
   --page-fg: #1a1a1a;
@@ -88,7 +87,7 @@ body {
   /* The fill is faint by design, so the edge is what carries the grouping.
      Solid: a 1px dotted line is never read as dots, only as a fainter version
      of the same line, which is the opposite of the job. Never dashed either —
-     GHOSTED wears `border-style: dashed` as its second channel (§6.4), and a
+     GHOSTED wears `border-style: dashed` as its second channel, and a
      dashed tray would be that signal again where it means nothing. */
   border: 1px solid var(--tray-rule);
   border-radius: var(--row-radius);
@@ -262,7 +261,7 @@ body {
   list-style: disc;
 }
 
-/* The pasted job ad is 1870 characters in the sample export (§4.8), so it is
+/* The pasted job ad is 1870 characters in the sample export, so it is
    collapsed by default and an 18rem card keeps its shape either way. */
 .card__notes {
   margin-top: 0.5rem;
@@ -313,7 +312,7 @@ body {
 
 /* Between entries rather than around them, so the first has no line above it.
    Dashed here is a separator, not the border GHOSTED wears as its second
-   channel (§6.4) — that is an edge around a card, and this is a rule between
+   channel — that is an edge around a card, and this is a rule between
    two lines of text inside one. */
 .notes__item + .notes__item {
   border-top: 1px dashed var(--rule);
@@ -367,7 +366,7 @@ body {
 
 /* The job description: the row's third block, filling the line it wrapped onto.
    Closed by default, because 1870 characters open under every row is a page
-   nobody can scan (§4.8). */
+   nobody can scan. */
 .opportunity__description {
   flex: 0 0 100%;
   padding: var(--card-padding);

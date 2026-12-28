@@ -1,4 +1,4 @@
-"""Model defaults, constraints and deletion rules — plan 001 §6."""
+"""Model defaults, constraints and deletion rules."""
 
 import datetime as dt
 
@@ -22,7 +22,7 @@ from jobs.models import (
 
 @pytest.mark.usefixtures("db")
 def test_company_needs_only_a_name() -> None:
-    """Every Company field but the name is optional (§6)."""
+    """Every Company field but the name is optional."""
     company = Company.objects.create(name="Initech")
     assert company.url == ""
     assert company.linkedin_url == ""
@@ -31,20 +31,20 @@ def test_company_needs_only_a_name() -> None:
 
 
 def test_company_name_is_unique(company: Company) -> None:
-    """Typing an existing company must reuse it, so the name is the key (§6.9)."""
+    """Typing an existing company must reuse it, so the name is the key."""
     with pytest.raises(IntegrityError):
         Company.objects.create(name=company.name)
 
 
 def test_contact_name_is_not_unique(contact: Contact) -> None:
-    """Two people can share a name and the app cannot tell them apart (§6.7)."""
+    """Two people can share a name and the app cannot tell them apart."""
     namesake = Contact.objects.create(name=contact.name)
     assert namesake.pk != contact.pk
 
 
 @pytest.mark.usefixtures("db")
 def test_sector_name_is_unique() -> None:
-    """Sector is a picklist, so one row per spelling (§6.10)."""
+    """Sector is a picklist, so one row per spelling."""
     Sector.objects.create(name="Robotics")
     with pytest.raises(IntegrityError):
         Sector.objects.create(name="Robotics")
@@ -52,28 +52,28 @@ def test_sector_name_is_unique() -> None:
 
 @pytest.mark.usefixtures("db")
 def test_source_name_is_unique() -> None:
-    """Source is a picklist, so one row per spelling (§6.10)."""
+    """Source is a picklist, so one row per spelling."""
     Source.objects.create(name="Careers page")
     with pytest.raises(IntegrityError):
         Source.objects.create(name="Careers page")
 
 
 def test_state_slug_is_unique(state: State) -> None:
-    """The slug is the CSS hook, so it has to identify the state (§6.3)."""
+    """The slug is the CSS hook, so it has to identify the state."""
     with pytest.raises(IntegrityError):
         State.objects.create(slug=state.slug, name="OTHER", group=Group.DUE, sort_order=99)
 
 
 @pytest.mark.usefixtures("db")
 def test_state_has_no_colour_field() -> None:
-    """The model layer never names a colour — the boundary in §6.3."""
+    """The model layer never names a colour."""
     field_names = {field.name for field in State._meta.get_fields()}
     forbidden = {"colour", "color", "bg", "background", "fg", "foreground", "hex", "palette"}
     assert not field_names & forbidden
 
 
 def test_opportunity_defaults(opportunity: Opportunity) -> None:
-    """A new opportunity is live, unattributed, and carries neither an ad nor a note (§6)."""
+    """A new opportunity is live, unattributed, and carries neither an ad nor a note."""
     assert opportunity.job_description == ""
     assert list(opportunity.notes.all()) == []
     assert opportunity.archived_at is None
@@ -83,14 +83,16 @@ def test_opportunity_defaults(opportunity: Opportunity) -> None:
     assert opportunity.updated_at is not None
 
 
+# @openspec names#company-in-use
 def test_deleting_a_company_is_protected(opportunity: Opportunity) -> None:
-    """Deleting a company must not silently take its opportunities (§6)."""
+    """Deleting a company must not silently take its opportunities."""
     with pytest.raises(ProtectedError):
         opportunity.company.delete()
 
 
+# @openspec names#source-in-use
 def test_deleting_a_source_keeps_the_opportunity(opportunity: Opportunity) -> None:
-    """Losing who referred you does not invalidate the application (§6)."""
+    """Losing who referred you does not invalidate the application."""
     source = Source.objects.create(name="Careers page")
     opportunity.source = source
     opportunity.save()
@@ -101,10 +103,11 @@ def test_deleting_a_source_keeps_the_opportunity(opportunity: Opportunity) -> No
     assert opportunity.source is None
 
 
+# @openspec names#contact-in-use
 def test_deleting_a_contact_keeps_the_opportunity(
     opportunity: Opportunity, contact: Contact
 ) -> None:
-    """The same reasoning as the source: the opportunity outlives the person (§6)."""
+    """The same reasoning as the source: the opportunity outlives the person."""
     opportunity.contact = contact
     opportunity.save()
 
@@ -115,7 +118,7 @@ def test_deleting_a_contact_keeps_the_opportunity(
 
 
 def test_step_defaults(opportunity: Opportunity, state: State) -> None:
-    """A step defaults to the GAS app's wording, with no time and no contacts (§6)."""
+    """A step defaults to the GAS app's wording, with no time and no contacts."""
     step = Step.objects.create(opportunity=opportunity, state=state, date=dt.date(2026, 1, 5))
 
     assert step.title == "Applied via site"
@@ -127,7 +130,7 @@ def test_step_defaults(opportunity: Opportunity, state: State) -> None:
 def test_a_step_keeps_several_contacts(
     opportunity: Opportunity, state: State, contact: Contact
 ) -> None:
-    """A technical interview often involves more than one person (§6.7)."""
+    """A technical interview often involves more than one person."""
     step = Step.objects.create(opportunity=opportunity, state=state, date=dt.date(2026, 1, 5))
     second = Contact.objects.create(name="Grace Hopper")
     step.contacts.add(contact, second)
@@ -135,8 +138,9 @@ def test_a_step_keeps_several_contacts(
     assert step.contacts.count() == 2
 
 
+# @openspec opportunities#steps-and-notes
 def test_deleting_an_opportunity_deletes_its_steps(opportunity: Opportunity, state: State) -> None:
-    """A step has no meaning without its opportunity (§6)."""
+    """A step has no meaning without its opportunity."""
     Step.objects.create(opportunity=opportunity, state=state, date=dt.date(2026, 1, 5))
 
     opportunity.delete()
@@ -144,8 +148,9 @@ def test_deleting_an_opportunity_deletes_its_steps(opportunity: Opportunity, sta
     assert Step.objects.count() == 0
 
 
+# @openspec states#state-in-use
 def test_deleting_a_state_in_use_is_protected(opportunity: Opportunity, state: State) -> None:
-    """Deleting a state would strip the meaning off every step in it (§6)."""
+    """Deleting a state would strip the meaning off every step in it."""
     Step.objects.create(opportunity=opportunity, state=state, date=dt.date(2026, 1, 5))
 
     with pytest.raises(ProtectedError):
@@ -153,7 +158,7 @@ def test_deleting_a_state_in_use_is_protected(opportunity: Opportunity, state: S
 
 
 def test_live_excludes_archived_opportunities(opportunity: Opportunity, company: Company) -> None:
-    """The board shows live opportunities only (§6.5)."""
+    """The board shows live opportunities only."""
     archived = Opportunity.objects.create(
         company=company,
         title="Backend Engineer",
@@ -170,7 +175,7 @@ def test_live_excludes_archived_opportunities(opportunity: Opportunity, company:
 def test_archived_lists_only_archived_opportunities(
     opportunity: Opportunity, company: Company
 ) -> None:
-    """Archiving is reversible and nothing is deleted, so both sides are queryable (§6.5)."""
+    """Archiving is reversible and nothing is deleted, so both sides are queryable."""
     archived = Opportunity.objects.create(
         company=company,
         title="Backend Engineer",
@@ -185,7 +190,7 @@ def test_archived_lists_only_archived_opportunities(
 def test_models_are_readable_in_the_admin(
     opportunity: Opportunity, state: State, contact: Contact
 ) -> None:
-    """The admin is the CRUD backdoor, so every row has to name itself (§6.9)."""
+    """The admin is the CRUD backdoor, so every row has to name itself."""
     step = Step.objects.create(opportunity=opportunity, state=state, date=dt.date(2026, 1, 5))
     sector = Sector.objects.create(name="Robotics")
     source = Source.objects.create(name="Careers page")
@@ -193,7 +198,7 @@ def test_models_are_readable_in_the_admin(
     assert str(opportunity.company) == "Acme"
     assert str(opportunity) == "Staff Software Engineer at Acme"
     assert str(State.objects.get(slug="going-well")) == "Going Well"
-    # UNREMARKABLE prints nothing on a card (§6.6), so the slug has to name it here.
+    # UNREMARKABLE prints nothing on a card, so the slug has to name it here.
     assert str(state) == "unremarkable"
     assert str(step) == "unremarkable on 2026-01-05"
     assert str(sector) == "Robotics"
@@ -219,6 +224,7 @@ def test_a_notes_timestamp_can_be_written(opportunity: Opportunity) -> None:
     assert note.created_at == written
 
 
+# @openspec opportunities#steps-and-notes
 def test_deleting_an_opportunity_takes_its_notes(opportunity: Opportunity) -> None:
     """A note says nothing away from the application it was written on."""
     Note.objects.create(opportunity=opportunity, body="Nice people, vague about money")
@@ -228,8 +234,9 @@ def test_deleting_an_opportunity_takes_its_notes(opportunity: Opportunity) -> No
     assert Note.objects.count() == 0
 
 
+# @openspec notes#three-notes
 def test_ordered_notes_puts_the_newest_at_the_top(opportunity: Opportunity) -> None:
-    """The board reads `ordered_notes`, so the rule cannot drift into a template (§6.3)."""
+    """The board reads `ordered_notes`, so the rule cannot drift into a template."""
     for day, body in ((2, "applied on a whim"), (28, "still nothing"), (14, "recruiter called")):
         Note.objects.create(
             opportunity=opportunity,

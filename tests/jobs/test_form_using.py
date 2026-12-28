@@ -1,4 +1,4 @@
-"""Writing through the board's form into a chosen database — plan 004 §6, Phase 1.
+"""Writing through the board's form into a chosen database.
 
 `OpportunityForm` and `add_first_step` must write where they are told, or a
 row checked against demo.sqlite3 would create its company in the live
@@ -47,6 +47,7 @@ def test_a_form_saved_into_demo_resolves_every_name_there() -> None:
         assert model.objects.using("demo").filter(**{field: value}).exists(), model.__name__
 
 
+# @openspec demo-data#demo-database
 @BOTH
 def test_a_form_saved_into_demo_leaves_the_live_database_alone() -> None:
     """The failure `--demo` exists to prevent: a live row nobody asked for."""

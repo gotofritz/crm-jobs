@@ -1,5 +1,4 @@
-/* The controls, the editing affordances and the new-row highlight — plan 001
-   §7, §6.6.
+/* The controls, the editing affordances and the new-row highlight.
 
    There is no panel. A value on the board is a link that swaps itself for an
    input, and a card being filled in — whether it is new or open for editing —
@@ -7,13 +6,13 @@
 
    Everything here is appearance. The templates carry identity only —
    `data-new` on the row a create just made, semantic class names on the rest —
-   and this file decides what any of it looks like (§6.3). */
+   and this file decides what any of it looks like. */
 
 :root {
   --control-fg: #3f3f46;
   --danger-fg: #9f1239;
   /* Warm enough to find at a glance, pale enough not to read as a state: the
-     palette in §6.4 owns those, and a new row is not in one. */
+     palette in states.css owns those, and a new row is not in one. */
   --new-row-tint: #fff4cd;
   --new-row-edge: #e0a800;
   /* The one solid fill on the page, so the way to add a row is found first. */
@@ -192,7 +191,7 @@
 
 /* --- The new row -------------------------------------------------------- */
 
-/* A create lands the row in sorted order rather than on top (§6.6), so the
+/* A create lands the row in sorted order rather than on top, so the
    answer to "where did it go" is to point at it. */
 .opportunity[data-new] {
   outline: 2px solid var(--new-row-edge);
@@ -227,7 +226,7 @@
 /* --- Editing in place ---------------------------------------------------- */
 
 /* A value is a link, because without the script it has to go somewhere on its
-   own (§7). It must not look like one: the board is a page of values, and
+   own. It must not look like one: the board is a page of values, and
    underlining every one of them would be a page of underlines. The affordance
    arrives on hover and on focus instead. */
 .editable {
@@ -349,7 +348,7 @@
   transform: translateY(1px);
 }
 
-/* The sources page: a stack of small forms, each a card (plan 010). */
+/* The sources page: a stack of small forms, each a card. */
 .leads {
   display: flex;
   flex-direction: column;

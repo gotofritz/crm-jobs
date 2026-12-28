@@ -1,4 +1,4 @@
-"""How the notes read on a card — plan 001 §7.
+"""How the notes read on a card.
 
 A note is a row with its own delete, so the list is not prose and not a
 bulleted aside. Each entry leads with the control that removes it, sitting
@@ -64,6 +64,7 @@ def item(html: str) -> str:
 # --- The list stays while the card is edited --------------------------------
 
 
+# @openspec notes#while-the-card-is-edited
 def test_the_notes_are_on_the_card_while_it_is_edited(client: Client, noted: Opportunity) -> None:
     """Editing the fields is no reason for what is written about the row to go."""
     body = client.get(f"/opportunities/{noted.pk}/edit", headers=HTMX).content.decode()
@@ -72,6 +73,7 @@ def test_the_notes_are_on_the_card_while_it_is_edited(client: Client, noted: Opp
     assert "notes__list" in body
 
 
+# @openspec notes#while-the-card-is-edited
 def test_the_notes_are_not_inside_the_edit_form(client: Client, noted: Opportunity) -> None:
     """A note's delete is a form, and a form inside a form is not valid markup.
 
@@ -98,6 +100,7 @@ def test_the_notes_are_still_inside_the_card(client: Client, noted: Opportunity)
 # --- What an entry looks like ----------------------------------------------
 
 
+# @openspec notes#deleted
 @pytest.mark.usefixtures("noted")
 def test_the_delete_control_comes_before_the_note(client: Client) -> None:
     """It stands where the bullet used to, so it reads as the list's marker."""
@@ -141,11 +144,13 @@ def test_the_delete_control_reads_as_a_button(notes_css: str) -> None:
 # --- What has to keep working ----------------------------------------------
 
 
+# @openspec notes#many-notes
 def test_the_clamp_still_counts_entries(notes_css: str) -> None:
-    """Two notes or four lines, whichever bites first (§7) — restyling is not a rewrite."""
+    """Two notes or four lines, whichever bites first — restyling is not a rewrite."""
     assert ".notes__item:nth-child(n + 3)" in notes_css
 
 
+# @openspec notes#deleted
 def test_deleting_a_note_still_works(client: Client, noted: Opportunity) -> None:
     """The control changed shape, not job."""
     note = noted.notes.first()

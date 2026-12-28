@@ -1,4 +1,4 @@
-"""Employment — who was where, when (plan 001 §6.7)."""
+"""Employment — who was where, when."""
 
 import datetime as dt
 
@@ -12,6 +12,7 @@ BEFORE = dt.date(2026, 1, 1)
 AFTER = dt.date(2026, 6, 1)
 
 
+# @openspec contacts-and-employers#both-dates
 def test_a_stint_with_both_ends_set_covers_days_inside_it(
     company: Company, contact: Contact
 ) -> None:
@@ -27,6 +28,7 @@ def test_a_stint_with_both_ends_set_covers_days_inside_it(
     assert list(Employment.objects.on(AFTER + dt.timedelta(days=1))) == []
 
 
+# @openspec contacts-and-employers#no-start
 def test_an_open_start_covers_every_day_up_to_the_end(company: Company, contact: Contact) -> None:
     """NULL started_on means the start was never established, not that there is none."""
     stint = Employment.objects.create(
@@ -38,6 +40,7 @@ def test_an_open_start_covers_every_day_up_to_the_end(company: Company, contact:
     assert list(Employment.objects.on(AFTER)) == []
 
 
+# @openspec contacts-and-employers#no-end
 def test_an_open_end_covers_every_day_from_the_start(company: Company, contact: Contact) -> None:
     """NULL ended_on means still there, or not known to have left."""
     stint = Employment.objects.create(
@@ -60,8 +63,9 @@ def test_a_stint_open_at_both_ends_covers_every_day(company: Company, contact: C
     assert list(Employment.objects.on(AFTER)) == [stint]
 
 
+# @openspec contacts-and-employers#two-jobs-at-once
 def test_overlapping_stints_are_allowed(company: Company, contact: Contact) -> None:
-    """Advising, contracting and gardening leave are all real (§6.7)."""
+    """Advising, contracting and gardening leave are all real."""
     other = Company.objects.create(name="Initech")
     Employment.objects.create(contact=contact, company=company, started_on=BEFORE, ended_on=AFTER)
     Employment.objects.create(contact=contact, company=other, started_on=BEFORE, ended_on=None)
@@ -69,8 +73,9 @@ def test_overlapping_stints_are_allowed(company: Company, contact: Contact) -> N
     assert Employment.objects.on(DAY).count() == 2
 
 
+# @openspec contacts-and-employers#same-period-again
 def test_an_exact_duplicate_stint_is_rejected(company: Company, contact: Contact) -> None:
-    """Overlap is fine; the same stint recorded twice is not (§6.7)."""
+    """Overlap is fine; the same stint recorded twice is not."""
     Employment.objects.create(contact=contact, company=company, started_on=BEFORE, ended_on=AFTER)
 
     with pytest.raises(IntegrityError):
@@ -79,10 +84,11 @@ def test_an_exact_duplicate_stint_is_rejected(company: Company, contact: Contact
         )
 
 
+# @openspec contacts-and-employers#contact-moves
 def test_moving_a_contact_between_companies_keeps_their_opportunities(
     company: Company, contact: Contact, opportunity: Opportunity
 ) -> None:
-    """A recruiter who moved still belongs to the old opportunity (§6.7)."""
+    """A recruiter who moved still belongs to the old opportunity."""
     opportunity.contact = contact
     opportunity.save()
     Employment.objects.create(contact=contact, company=company, started_on=BEFORE, ended_on=DAY)
@@ -106,7 +112,7 @@ def test_deleting_a_contact_deletes_their_stints(company: Company, contact: Cont
 
 
 def test_a_stint_names_itself_by_its_person_and_company(company: Company, contact: Contact) -> None:
-    """The admin lists stints, and "Employment object (3)" says nothing (§6.9)."""
+    """The admin lists stints, and "Employment object (3)" says nothing."""
     stint = Employment.objects.create(contact=contact, company=company, started_on=BEFORE)
 
     assert str(stint) == "Ada Lovelace at Acme"

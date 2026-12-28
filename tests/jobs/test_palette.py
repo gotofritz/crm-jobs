@@ -1,6 +1,6 @@
-"""The state palette — plan 001 §6.3 and §6.4.
+"""The state palette.
 
-The ratios printed in §6.4 are a claim about a file. These tests read the
+The ratios in `PALETTE` are a claim about a file. These tests read the
 file and check the claim, so a later tweak that breaks legibility fails here
 rather than in somebody's eyes. Nothing here touches the database: the palette
 is CSS, and the model is not allowed to know it exists.
@@ -13,7 +13,7 @@ import pytest
 
 from jobs.models import Group
 
-# §6.4, verbatim: slug, background, foreground, and the ratio the plan claims.
+# Slug, background, foreground, and the ratio they should have.
 PALETTE = [
     ("error", "#b3261e", "#ffffff", 6.54),
     ("overdue", "#e8710a", "#1a1a1a", 5.63),
@@ -29,7 +29,7 @@ PALETTE = [
     ("blacklist", "#37474f", "#ffffff", 9.65),
 ]
 
-# WCAG 2.1 AA for body text. §6.4's worst pair is 5.63.
+# WCAG 2.1 AA for body text. The worst pair is 5.63.
 WCAG_AA_BODY_TEXT = 4.5
 
 # Quotes are optional so that the same parser reads the source stylesheet and
@@ -86,15 +86,16 @@ def test_the_contrast_helper_matches_the_known_extremes() -> None:
     assert contrast_ratio("#b3261e", "#b3261e") == pytest.approx(1.0)
 
 
+# @openspec states#legible
 @pytest.mark.parametrize(("slug", "background", "foreground", "ratio"), PALETTE)
-def test_every_state_is_painted_as_the_plan_says_and_stays_legible(
+def test_every_state_is_painted_as_listed_and_stays_legible(
     palette_css: str, slug: str, background: str, foreground: str, ratio: float
 ) -> None:
-    """The stylesheet is the palette; §6.4 only documents it, down to the ratio.
+    """The stylesheet is the palette; `PALETTE` only documents it, down to the ratio.
 
     Checking the pair and its contrast together is what stops a later tweak
     passing: changing a hex value here fails unless the new pair still clears
-    4.5:1 and §6.4 is updated to match.
+    4.5:1 and `PALETTE` is updated to match.
     """
     assert declared_pair(palette_css, kind="state", key=slug) == (background, foreground)
 
@@ -104,28 +105,30 @@ def test_every_state_is_painted_as_the_plan_says_and_stays_legible(
     assert measured == pytest.approx(ratio, abs=0.01)
 
 
+# @openspec states#new-state
 @pytest.mark.parametrize("group", [group.lower() for group in Group.values])
 def test_every_group_has_a_legible_fallback(palette_css: str, group: str) -> None:
-    """A state with no rule of its own still renders, in its group's colours (§6.3)."""
+    """A state with no rule of its own still renders, in its group's colours."""
     background, foreground = declared_pair(palette_css, kind="group", key=group)
 
     assert contrast_ratio(background, foreground) >= WCAG_AA_BODY_TEXT
 
 
 def test_the_group_fallbacks_cover_every_group_the_model_knows(palette_css: str) -> None:
-    """Adding a `Group` without deciding what it looks like fails here (§6.3)."""
+    """Adding a `Group` without deciding what it looks like fails here."""
     declared = {key for kind, key in rules(palette_css) if kind == "group"}
 
     assert {group.lower() for group in Group.values} <= declared
 
 
+# @openspec states#ghosted
 def test_ghosted_carries_a_second_visual_channel(palette_css: str) -> None:
-    """The pale end of COMPLETE is close in lightness, and GHOSTED is what you scan for (§6.4)."""
+    """The pale end of COMPLETE is close in lightness, and GHOSTED is what you scan for."""
     assert "dashed" in rules(palette_css)["state", "ghosted"]
 
 
 def test_the_group_fallbacks_come_before_the_per_state_rules(palette_css: str) -> None:
-    """Same specificity, so the cascade decides: per-state has to be later to win (§6.3)."""
+    """Same specificity, so the cascade decides: per-state has to be later to win."""
     last_group = max(
         palette_css.index(f'[data-group="{key}"]')
         for kind, key in rules(palette_css)
@@ -141,7 +144,7 @@ def test_the_group_fallbacks_come_before_the_per_state_rules(palette_css: str) -
 
 
 def test_no_colour_reaches_python_or_the_templates(project_root: Path) -> None:
-    """If a hex value reaches a model, a view or a template, the design is wrong (§6.3)."""
+    """If a hex value reaches a model, a view or a template, the design is wrong."""
     sources = [
         path
         for path in (project_root / "src").rglob("*")
@@ -191,6 +194,7 @@ def danger_fg(project_root: Path) -> str:
     return _expand(match["value"])
 
 
+# @openspec states#legible
 @pytest.mark.parametrize("stylesheet", ["palette_css", "compiled_css"])
 def test_a_step_cards_quiet_controls_take_its_ink(
     request: pytest.FixtureRequest, stylesheet: str
@@ -199,6 +203,7 @@ def test_a_step_cards_quiet_controls_take_its_ink(
     assert _CARD_INK_CONTROLS.search(request.getfixturevalue(stylesheet))
 
 
+# @openspec states#legible
 @pytest.mark.parametrize("stylesheet", ["palette_css", "compiled_css"])
 def test_delete_is_legible_on_every_state(
     request: pytest.FixtureRequest, stylesheet: str, danger_fg: str

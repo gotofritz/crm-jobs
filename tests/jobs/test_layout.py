@@ -1,4 +1,4 @@
-"""The board's layout contract — plan 001 §7.
+"""The board's layout contract.
 
 A row is a summary block and a steps block. Which element scrolls, and what the
 phone does differently, are structural decisions rather than decorative ones —
@@ -100,36 +100,42 @@ def phone(css: str) -> str:
     return block(css, PHONE)
 
 
+# @openspec board-layout#many-steps
 def test_the_track_is_what_scrolls(layout_css: str) -> None:
-    """The scroller is the track holding the cards, so a scrollbar spans only them (§7)."""
+    """The scroller is the track holding the cards, so a scrollbar spans only them."""
     assert "overflow-x: auto" in rule(wide(layout_css), TRACK)
     assert "overflow-x" not in rule(wide(layout_css), STEPS)
     assert "overflow-x" not in rule(wide(layout_css), ROW)
 
 
+# @openspec board-layout#many-steps
 def test_the_track_is_allowed_to_be_narrower_than_its_steps(layout_css: str) -> None:
     """A flex item defaults to `min-width: auto`, which would push the row wide instead."""
     assert "min-width: 0" in rule(wide(layout_css), TRACK)
 
 
+# @openspec board-layout#many-steps
 def test_the_summary_card_holds_its_place_by_layout_not_by_sticky(layout_css: str) -> None:
     """The scroller is the summary's sibling now, so nothing moves under it to pin against."""
     assert "position: sticky" not in rule(wide(layout_css), SUMMARY)
 
 
+# @openspec board-layout#narrow-screen
 def test_the_phone_stacks_the_row(layout_css: str) -> None:
     """Summary across the viewport, steps in a row underneath it."""
     assert "flex-direction: column" in rule(phone(layout_css), ROW)
     assert "width: 100%" in rule(phone(layout_css), SUMMARY)
 
 
+# @openspec board-layout#narrow-screen
 def test_the_phone_shows_one_step_at_a_time(layout_css: str) -> None:
     """A step card fills the track, so the next one is a tap away rather than a peek."""
     assert "flex: 0 0 100%" in rule(phone(layout_css), STEP)
 
 
+# @openspec board-layout#narrow-screen
 def test_the_phone_does_not_scroll_the_steps_sideways(layout_css: str) -> None:
-    """The arrows move the track; nothing swipes or scrolls it (§7).
+    """The arrows move the track; nothing swipes or scrolls it.
 
     Scoped to `.has-js`, so a browser that never ran the script keeps the
     scrolling it would otherwise have no way to replace.
@@ -138,6 +144,7 @@ def test_the_phone_does_not_scroll_the_steps_sideways(layout_css: str) -> None:
     assert "overflow-x: hidden" in rule(phone(layout_css), TRACK)
 
 
+# @openspec board-layout#cards-of-different-length
 def test_a_row_is_one_height_all_the_way_across(layout_css: str) -> None:
     """Summary and steps end level, however much taller one of them would be alone.
 
@@ -151,13 +158,14 @@ def test_a_row_is_one_height_all_the_way_across(layout_css: str) -> None:
 
 
 def test_the_laptop_scrolls_the_track_without_a_scrollbar(layout_css: str) -> None:
-    """The arrows replace the scrollbar, but not the wheel or the trackpad (§7)."""
+    """The arrows replace the scrollbar, but not the wheel or the trackpad."""
     track = rule(wide(layout_css), TRACK)
 
     assert "overflow-x: auto" in track
     assert "scrollbar-width: none" in track
 
 
+# @openspec board-layout#script-not-running
 def test_the_arrows_are_useless_without_the_script(layout_css: str) -> None:
     """They move a track the script moves, so nothing shows them until it has run."""
     assert "display: none" in rule(wide(layout_css), ARROW)
@@ -198,6 +206,7 @@ def test_the_compiled_stylesheet_carries_the_layout(layout_css: str, compiled_cs
     assert selectors <= built
 
 
+# @openspec job-descriptions#long-ad
 def test_the_job_description_takes_a_line_of_its_own(layout_css: str) -> None:
     """A third block on the row, wrapped underneath the other two rather than beside them.
 
@@ -208,23 +217,27 @@ def test_the_job_description_takes_a_line_of_its_own(layout_css: str) -> None:
     assert "flex: 0 0 100%" in rule(wide(layout_css), DESCRIPTION)
 
 
+# @openspec job-descriptions#wide-screen
 def test_the_job_description_is_laid_out_in_columns(layout_css: str) -> None:
-    """1870 characters across a whole board is one unreadable measure (§4.8)."""
+    """1870 characters across a whole board is one unreadable measure."""
     assert "columns:" in rule(wide(layout_css), DESCRIPTION_BODY)
 
 
+# @openspec job-descriptions#narrow-screen
 def test_the_phone_gives_the_job_description_one_column(layout_css: str) -> None:
     """Two columns at 30rem is two columns an inch wide; it is one cell under the steps."""
     assert "columns: 1" in rule(phone(layout_css), DESCRIPTION_BODY)
 
 
+# @openspec notes#many-notes
 def test_the_notes_list_is_clamped_to_two_notes_and_four_lines(layout_css: str) -> None:
-    """Whichever is shorter wins, so the stylesheet carries both limits (§7)."""
+    """Whichever is shorter wins, so the stylesheet carries both limits."""
     assert "nth-child(n + 3)" in layout_css
     assert "--notes-lines: 4" in layout_css
     assert "max-height" in layout_css
 
 
+# @openspec notes#script-not-running
 def test_nothing_hides_a_note_unless_the_script_is_running(layout_css: str) -> None:
     """The toggle that puts the rest back is the script's, so without it every note shows."""
     before = layout_css.split("[data-notes-collapsed]")[:-1]
@@ -234,24 +247,27 @@ def test_nothing_hides_a_note_unless_the_script_is_running(layout_css: str) -> N
         assert clamp.rstrip().endswith(".has-js")
 
 
+# @openspec board-layout#narrow-screen
 def test_the_phone_does_not_wrap_the_row_into_columns(layout_css: str) -> None:
     """`flex: 0 0 100%` is a height once the row is a column, and wrapping goes sideways.
 
     The wrap is what puts the description on a line of its own on a laptop. On a
     phone the row already stacks, so the only thing left to wrap is the row into
     a second column, which is horizontal scrolling on the one screen that must
-    not have any (§7).
+    not have any.
     """
     assert "flex-wrap: nowrap" in rule(phone(layout_css), ROW)
     assert "flex: 0 0 auto" in rule(phone(layout_css), DESCRIPTION)
 
 
+# @openspec job-descriptions#on-a-laptop
 def test_the_laptop_hides_a_closed_description_block(layout_css: str) -> None:
     """The summary card carries the control there, so a closed block is a bar saying nothing."""
     assert "display: none" in declarations(wide(layout_css), CLOSED)
     assert "display: none" in declarations(wide(layout_css), BAR)
 
 
+# @openspec job-descriptions#on-a-phone
 def test_the_phone_keeps_the_description_block_its_own_bar(layout_css: str) -> None:
     """The summary collapses to two lines there, so a control inside it is a tap out of reach."""
     assert "display: block" in declarations(phone(layout_css), CLOSED)
@@ -259,6 +275,7 @@ def test_the_phone_keeps_the_description_block_its_own_bar(layout_css: str) -> N
     assert "display: none" in declarations(phone(layout_css), CARD_TOGGLE)
 
 
+# @openspec without-javascript#job-descriptions
 def test_nothing_hides_the_description_unless_the_script_is_running(layout_css: str) -> None:
     """Without it the block's own bar is the only way in, so it has to stay where it is."""
     before = layout_css.split(".opportunity__description:not([open])")[:-1]
@@ -268,6 +285,7 @@ def test_nothing_hides_the_description_unless_the_script_is_running(layout_css: 
         assert scope.rstrip().endswith(".has-js")
 
 
+# @openspec board-layout#open-job-description
 def test_a_row_sits_on_a_tray_of_its_own(layout_css: str) -> None:
     """One background under both lines is what says the ad belongs to the row above it.
 
@@ -280,17 +298,20 @@ def test_a_row_sits_on_a_tray_of_its_own(layout_css: str) -> None:
     assert "padding: var(--board-gap)" in row
 
 
+# @openspec board-layout#open-job-description
 def test_rows_sit_further_apart_than_the_blocks_inside_one(layout_css: str) -> None:
     """A tray groups nothing if what is outside it is no further away than what is inside."""
     assert "gap: var(--row-spacing)" in rule(wide(layout_css), BOARD)
     assert rem(token(layout_css, "row-spacing")) > rem(token(layout_css, "board-gap"))
 
 
+# @openspec board-layout#open-job-description
 def test_the_tray_is_not_the_colour_of_the_page(layout_css: str) -> None:
     """Two names for one colour would be a tray nobody can see."""
     assert token(layout_css, "row-bg") != token(layout_css, "page-bg")
 
 
+# @openspec board-layout#open-job-description
 def test_a_tray_is_outlined_as_well_as_filled(layout_css: str) -> None:
     """The fill is faint on purpose, so the edge is what has to carry the grouping.
 
@@ -300,12 +321,14 @@ def test_a_tray_is_outlined_as_well_as_filled(layout_css: str) -> None:
     assert "border: 1px solid var(--tray-rule)" in rule(wide(layout_css), ROW)
 
 
+# @openspec board-layout#edge-of-a-row
 def test_the_tray_edge_is_darker_than_a_cards(layout_css: str) -> None:
     """A card's edge separates two things on the tray; the tray's separates the rows."""
     assert token(layout_css, "tray-rule") != token(layout_css, "rule")
 
 
+# @openspec board-layout#edge-of-a-row
 def test_the_tray_edge_does_not_borrow_ghosteds_dashes(layout_css: str, palette_css: str) -> None:
-    """GHOSTED is dashed as its second channel (§6.4). Two dashed edges is one signal, twice."""
+    """GHOSTED is dashed as its second channel. Two dashed edges is one signal, twice."""
     assert "border-style: dashed" in palette_css
     assert "dashed" not in declared(wide(layout_css), ROW)

@@ -1,12 +1,13 @@
-"""Settings that AGENTS.md and plan 001 §5 pin down, asserted rather than assumed."""
+"""Settings that AGENTS.md pins down, asserted rather than assumed."""
 
 from pathlib import Path
 
 from django.conf import settings
 
 
+# @openspec configuration#read-during-a-write
 def test_sqlite_runs_in_wal_mode_with_immediate_transactions() -> None:
-    """AGENTS.md "Data & Secrets": WAL + synchronous=NORMAL + IMMEDIATE (plan 001 §5)."""
+    """AGENTS.md "Data & Secrets": WAL + synchronous=NORMAL + IMMEDIATE."""
     options = settings.DATABASES["default"]["OPTIONS"]
 
     assert "journal_mode=WAL" in options["init_command"]
@@ -14,6 +15,7 @@ def test_sqlite_runs_in_wal_mode_with_immediate_transactions() -> None:
     assert options["transaction_mode"] == "IMMEDIATE"
 
 
+# @openspec configuration#where-it-is
 def test_the_database_file_sits_outside_the_code() -> None:
     """The SQLite file lives at the repository root locally, not inside `src/` (AGENTS.md).
 
@@ -24,20 +26,22 @@ def test_the_database_file_sits_outside_the_code() -> None:
     assert settings.DATABASE_PATH.parent == Path(settings.BASE_DIR).parent
 
 
+# @openspec configuration#key-on-a-laptop
 def test_the_secret_key_does_not_come_from_the_repository() -> None:
     """Secrets come from the environment; what is left in the file is marked unusable."""
     assert settings.SECRET_KEY.startswith("django-insecure-")
     assert "3bzxztl" not in settings.SECRET_KEY
 
 
+# @openspec configuration#https
 def test_django_never_redirects_to_https_itself() -> None:
-    """Caddy terminates TLS and redirects one hop earlier (plan 001 §5), so W008 is silenced."""
+    """Caddy terminates TLS and redirects one hop earlier, so W008 is silenced."""
     assert settings.SECURE_SSL_REDIRECT is False
     assert "security.W008" in settings.SILENCED_SYSTEM_CHECKS
 
 
 def test_the_demo_database_is_a_second_alias() -> None:
-    """`--demo` on a command picks an alias, not a mutated path (plan 003 I4)."""
+    """`--demo` on a command picks an alias, not a mutated path."""
     assert set(settings.DATABASES) == {"default", "demo"}
 
 

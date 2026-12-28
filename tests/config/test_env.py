@@ -1,10 +1,11 @@
-"""Reading settings out of the environment — plan 001 §5, AGENTS.md "Data & Secrets"."""
+"""Reading settings out of the environment — AGENTS.md, "Data & Secrets"."""
 
 import pytest
 
 from config.env import MissingSettingError, as_bool, as_list, as_required
 
 
+# @openspec configuration#yes-or-no
 @pytest.mark.parametrize("raw", ["1", "true", "TRUE", " yes ", "on"])
 def test_as_bool_reads_the_usual_true_spellings(monkeypatch: pytest.MonkeyPatch, raw: str) -> None:
     """A deploy script writes `1`, a human writes `true`; both have to mean the same."""
@@ -13,6 +14,7 @@ def test_as_bool_reads_the_usual_true_spellings(monkeypatch: pytest.MonkeyPatch,
     assert as_bool("FLAG", default=False) is True
 
 
+# @openspec configuration#yes-or-no
 @pytest.mark.parametrize("raw", ["0", "false", "FALSE", " no ", "off"])
 def test_as_bool_reads_the_usual_false_spellings(monkeypatch: pytest.MonkeyPatch, raw: str) -> None:
     """The same spellings on the other side, so `DJANGO_DEBUG=0` turns DEBUG off."""
@@ -21,6 +23,7 @@ def test_as_bool_reads_the_usual_false_spellings(monkeypatch: pytest.MonkeyPatch
     assert as_bool("FLAG", default=True) is False
 
 
+# @openspec configuration#not-set
 @pytest.mark.parametrize("raw", ["", "   "])
 def test_as_bool_falls_back_to_the_default_when_blank(
     monkeypatch: pytest.MonkeyPatch, raw: str
@@ -31,6 +34,7 @@ def test_as_bool_falls_back_to_the_default_when_blank(
     assert as_bool("FLAG", default=True) is True
 
 
+# @openspec configuration#not-set
 def test_as_bool_falls_back_to_the_default_when_unset(monkeypatch: pytest.MonkeyPatch) -> None:
     """A developer checkout sets nothing and still gets a working machine."""
     monkeypatch.delenv("FLAG", raising=False)
@@ -38,6 +42,7 @@ def test_as_bool_falls_back_to_the_default_when_unset(monkeypatch: pytest.Monkey
     assert as_bool("FLAG", default=True) is True
 
 
+# @openspec configuration#not-clear
 def test_as_bool_refuses_anything_ambiguous(monkeypatch: pytest.MonkeyPatch) -> None:
     """`DJANGO_DEBUG=maybe` must stop the process, not quietly pick a side."""
     monkeypatch.setenv("FLAG", "maybe")
@@ -46,6 +51,7 @@ def test_as_bool_refuses_anything_ambiguous(monkeypatch: pytest.MonkeyPatch) -> 
         as_bool("FLAG", default=False)
 
 
+# @openspec configuration#list
 def test_as_list_splits_on_commas_and_trims(monkeypatch: pytest.MonkeyPatch) -> None:
     """ALLOWED_HOSTS arrives as one string and has to come back as hosts."""
     monkeypatch.setenv("HOSTS", "crm.example.com, www.example.com")
@@ -75,6 +81,7 @@ def test_as_list_is_empty_when_unset(monkeypatch: pytest.MonkeyPatch) -> None:
     assert as_list("HOSTS") == []
 
 
+# @openspec configuration#missing-key
 @pytest.mark.parametrize("raw", ["", "   "])
 def test_as_required_stops_the_process_when_blank(
     monkeypatch: pytest.MonkeyPatch, raw: str
@@ -86,6 +93,7 @@ def test_as_required_stops_the_process_when_blank(
         as_required("KEY")
 
 
+# @openspec configuration#missing-key
 def test_as_required_stops_the_process_when_unset(monkeypatch: pytest.MonkeyPatch) -> None:
     """Never exported is the same as exported empty."""
     monkeypatch.delenv("KEY", raising=False)

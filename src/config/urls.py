@@ -2,7 +2,7 @@
 
 The app owns its own routes (`jobs/urls.py`); this file mounts them at the root
 and puts the admin behind `/admin/`, which is the CRUD backdoor and, until
-search exists, the only way to look at an archived opportunity (plan 001 §6.5).
+search exists, the only way to look at an archived opportunity.
 
 Reference: https://docs.djangoproject.com/en/6.1/topics/http/urls/
 """

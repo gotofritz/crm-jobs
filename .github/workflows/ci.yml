@@ -34,6 +34,10 @@ jobs:
         # lockfile problem breaks the PR rather than the badge push on main
         run: uv sync --locked
 
+      - name: Install OpenSpec
+        # Node is on the runner already
+        run: npm install -g @fission-ai/openspec@2.4.1
+
       - name: Run QA checks
         run: make qa
 

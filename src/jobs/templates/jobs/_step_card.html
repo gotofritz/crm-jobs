@@ -1,4 +1,4 @@
-{# Identity only. What `data-state` and `data-group` look like is CSS's business (§6.3). #}
+{# Identity only. What `data-state` and `data-group` look like is CSS's business. #}
 {# No `<div>` in here: the track is one, and its closing tag is what says where #}
 {# the steps end. #}
 {# Out of edit mode each value is a link that swaps itself for an input, and the #}
@@ -23,9 +23,9 @@
   {% else %}
     <h3 class="card__title">{% include "jobs/_step_value.html" with field="title" %}</h3>
 
-    {# Printed, not just coloured: colour is never the only channel (§6.4). #}
+    {# Printed, not just coloured: colour is never the only channel. #}
     {# A state with nothing to print — UNREMARKABLE — prints nothing, and keeps #}
-    {# the subtitle class off the card so it still reads as bare (§6.1). The box #}
+    {# the subtitle class off the card so it still reads as bare. The box #}
     {# stays clickable, because a state that cannot be changed is not much use. #}
     <p class="card__state{% if step.state.name %} card__subtitle{% endif %}">
       {% include "jobs/_step_value.html" with field="state" %}

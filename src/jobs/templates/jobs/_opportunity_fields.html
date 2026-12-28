@@ -26,7 +26,7 @@
 </dl>
 
 {# A picklist grows by typing into it; the list only suggests what is there #}
-{# already, so nothing here stops a new name (§6.9). #}
+{# already, so nothing here stops a new name. #}
 {% for id, options in datalists.items %}
   <datalist id="{{ id }}">
     {% for option in options %}<option value="{{ option }}"></option>{% endfor %}

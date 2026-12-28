@@ -1,4 +1,4 @@
-"""Edit mode has to leave its own target on the page — plan 001 §7.
+"""Edit mode has to leave its own target on the page.
 
 Edit, Done and Cancel all swap `#opportunity-<id>` with `outerHTML`. So
 whatever Edit puts there has to carry that id, or the element the next click
@@ -43,6 +43,7 @@ def test_opening_a_summary_keeps_the_row_id(client: Client, opportunity: Opportu
     assert f'id="opportunity-{opportunity.pk}"' in body
 
 
+# @openspec editing#the-rest-of-the-row
 def test_opening_a_summary_keeps_its_steps_on_screen(client: Client, step: Step) -> None:
     """Editing the summary is not a reason for the rest of the row to disappear."""
     body = client.get(f"/opportunities/{step.opportunity.pk}/edit", headers=HTMX).content.decode()
@@ -58,6 +59,7 @@ def test_opening_a_step_keeps_the_row_id(client: Client, step: Step) -> None:
     assert f'id="opportunity-{step.opportunity.pk}"' in body
 
 
+# @openspec editing#a-step
 def test_opening_a_step_opens_only_that_step(
     client: Client, step: Step, opportunity: Opportunity
 ) -> None:
@@ -171,7 +173,7 @@ def test_the_step_form_is_inside_the_step_card(client: Client, step: Step) -> No
 
 
 def test_editing_leaves_the_row_its_two_blocks(client: Client, step: Step) -> None:
-    """A row being edited is still a row: a summary, and the steps beside it (§7)."""
+    """A row being edited is still a row: a summary, and the steps beside it."""
     body = client.get(f"/opportunities/{step.opportunity.pk}/edit", headers=HTMX).content.decode()
 
     assert body.index("card--summary") < body.index("opportunity__steps")

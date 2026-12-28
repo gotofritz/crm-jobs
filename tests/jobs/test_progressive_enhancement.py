@@ -1,4 +1,4 @@
-"""What the board does with the script, and without it — plan 001 §7.
+"""What the board does with the script, and without it.
 
 There is no JavaScript test runner here and no npm to add one, so what is
 checked is the contract between the template and the script: that every hook
@@ -45,7 +45,7 @@ def row(opportunity: Opportunity) -> Opportunity:
 
 @pytest.mark.usefixtures("row")
 def test_the_board_loads_the_script() -> None:
-    """One script, vendored and deferred — no CDN, no build step (§5)."""
+    """One script, vendored and deferred — no CDN, no build step."""
     html = render_board()
 
     assert "js/board.js" in html
@@ -58,7 +58,7 @@ def test_every_hook_the_script_reaches_for_is_in_the_markup(
     """Renaming one and not the other is silent, so it fails here instead.
 
     Every markup the app renders is read, not only the resting board: `data-new`
-    is on the one a create leaves behind (§6.6), and `data-editing` on the input
+    is on the one a create leaves behind, and `data-editing` on the input
     a value swaps itself for. A hook that only appears mid-interaction is still
     a hook the script reaches for.
     """
@@ -74,6 +74,7 @@ def test_every_hook_the_script_reaches_for_is_in_the_markup(
     assert [hook for hook in sorted(hooks) if f"data-{hook}" not in html] == []
 
 
+# @openspec without-javascript#summaries
 @pytest.mark.usefixtures("row")
 def test_without_the_script_every_summary_is_already_open() -> None:
     """Collapsing is the enhancement. A browser that never ran it shows everything."""
@@ -101,15 +102,17 @@ def test_the_summary_head_is_a_button_beside_the_heading() -> None:
     assert re.search(r'aria-controls="summary-\d+"', html) is not None
 
 
+# @openspec board-layout#script-not-running
 @pytest.mark.usefixtures("row")
 def test_the_arrows_start_hidden() -> None:
-    """Visible only when they can move something, which only the script knows (§7)."""
+    """Visible only when they can move something, which only the script knows."""
     html = render_board()
 
     for hook in ("data-steps-prev", "data-steps-next"):
         assert re.search(rf"<button[^>]*{hook}[^>]*hidden", html) is not None
 
 
+# @openspec board-layout#script-not-running
 @pytest.mark.usefixtures("row")
 def test_the_arrows_are_buttons_and_not_links() -> None:
     """They move a track in place; nothing navigates, so nothing belongs in the URL."""
@@ -120,6 +123,7 @@ def test_the_arrows_are_buttons_and_not_links() -> None:
     assert 'href="#' not in html
 
 
+# @openspec notes#script-not-running
 @pytest.mark.usefixtures("row")
 def test_without_the_script_every_note_is_shown() -> None:
     """Clamping the list is the enhancement, and the toggle that undoes it waits for it."""
@@ -130,6 +134,7 @@ def test_without_the_script_every_note_is_shown() -> None:
     assert "not sure about this" in html
 
 
+# @openspec notes#many-notes
 @pytest.mark.usefixtures("row")
 def test_the_notes_toggle_names_the_list_it_clamps() -> None:
     """A disclosure has to say what it opens, or nothing following it by ear can tell."""
@@ -139,9 +144,10 @@ def test_the_notes_toggle_names_the_list_it_clamps() -> None:
     assert re.search(r'aria-controls="notes-\d+"', html) is not None
 
 
+# @openspec without-javascript#job-descriptions
 @pytest.mark.usefixtures("row")
 def test_the_job_description_opens_without_the_script() -> None:
-    """A native `<details>`, so the one block that is closed by default still opens (§7)."""
+    """A native `<details>`, so the one block that is closed by default still opens."""
     html = render_board()
 
     assert re.search(r"<details[^>]*opportunity__description", html) is not None
@@ -153,9 +159,10 @@ def test_the_script_is_what_clamps_the_notes(board_js: str) -> None:
     assert "data-notes-collapsed" in board_js
 
 
+# @openspec job-descriptions#on-a-laptop
 @pytest.mark.usefixtures("row")
 def test_the_summary_card_carries_a_control_for_the_description() -> None:
-    """On a laptop the block is out of sight until this opens it, so the card offers it (§7)."""
+    """On a laptop the block is out of sight until this opens it, so the card offers it."""
     html = render_board()
 
     assert re.search(r"<button[^>]*data-description-toggle[^>]*hidden", html) is not None
@@ -163,6 +170,7 @@ def test_the_summary_card_carries_a_control_for_the_description() -> None:
     assert re.search(r'<details[^>]*id="description-\d+"', html) is not None
 
 
+# @openspec job-descriptions#on-a-laptop
 @pytest.mark.usefixtures("row")
 def test_the_description_control_starts_closed() -> None:
     """It ships `hidden` beside a block that is closed, and the script swaps both round."""
@@ -172,12 +180,14 @@ def test_the_description_control_starts_closed() -> None:
     assert re.search(r"<details[^>]*opportunity__description[^>]*\sopen", html) is None
 
 
+# @openspec job-descriptions#on-a-laptop
 def test_the_script_opens_the_description_from_the_summary(board_js: str) -> None:
-    """The card's control and the block's own bar drive the same element (§7)."""
+    """The card's control and the block's own bar drive the same element."""
     assert "data-description-toggle" in board_js
     assert "data-description]" in board_js
 
 
+# @openspec job-descriptions#no-ad
 @pytest.mark.usefixtures("opportunity")
 def test_a_row_with_no_ad_offers_no_description_control() -> None:
     """A control that opens nothing is worse than no control."""

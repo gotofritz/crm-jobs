@@ -41,6 +41,7 @@ def value_of(form: BaseForm, field: str) -> str:
     return match[1]
 
 
+# @openspec editing#stored-date
 def test_a_date_renders_in_the_only_format_the_input_accepts(
     opportunity: Opportunity,
 ) -> None:
@@ -53,6 +54,7 @@ def test_a_narrowed_date_renders_the_same_way(opportunity: Opportunity) -> None:
     assert value_of(OpportunityForm(instance=opportunity, only="date"), "date") == "2026-01-05"
 
 
+# @openspec editing#stored-date
 def test_a_step_date_renders_the_same_way(step: Step, opportunity: Opportunity) -> None:
     """A step card has one too."""
     assert value_of(StepForm(instance=step, opportunity=opportunity), "date") == "2026-02-01"

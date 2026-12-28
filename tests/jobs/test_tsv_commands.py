@@ -1,4 +1,4 @@
-"""`export_tsv` and `import_tsv` — plan 005 §6, phases 3 to 5.
+"""`export_tsv` and `import_tsv`.
 
 The commands only read arguments, touch files and print the report; what is
 imported and why is `test_transfer.py`'s business.
@@ -30,6 +30,7 @@ def write(folder: Path, name: str, text: str) -> None:
     (folder / f"{name}.tsv").write_text(text, encoding="utf-8")
 
 
+# @openspec import-export#export
 @pytest.mark.usefixtures("demo_board")
 def test_export_writes_one_file_per_table(tmp_path: Path) -> None:
     """In a directory it creates, each with a header row."""
@@ -46,6 +47,7 @@ def test_export_writes_one_file_per_table(tmp_path: Path) -> None:
     ]
 
 
+# @openspec import-export#earlier-export
 @pytest.mark.usefixtures("demo_board")
 def test_export_refuses_to_overwrite_a_previous_one(tmp_path: Path) -> None:
     """A backup directory is not silently replaced."""
@@ -55,6 +57,7 @@ def test_export_refuses_to_overwrite_a_previous_one(tmp_path: Path) -> None:
         run("export_tsv", str(tmp_path))
 
 
+# @openspec demo-data#demo-database
 @BOTH
 def test_export_demo_reads_the_demo_database(tmp_path: Path) -> None:
     """The default database is empty here, so any rows came from `demo`."""
@@ -67,9 +70,10 @@ def test_export_demo_reads_the_demo_database(tmp_path: Path) -> None:
     assert Opportunity.objects.using("demo").count() == 0
 
 
+# @openspec import-export#empty-database
 @BOTH
 def test_the_files_round_trip_byte_for_byte(tmp_path: Path) -> None:
-    """Export, import into an empty database, export again: the same files (plan 005 §1)."""
+    """Export, import into an empty database, export again: the same files."""
     seed_demo()
     first, second = tmp_path / "first", tmp_path / "second"
     run("export_tsv", str(first))
@@ -82,6 +86,7 @@ def test_the_files_round_trip_byte_for_byte(tmp_path: Path) -> None:
         assert (first / f"{name}.tsv").read_bytes() == (second / f"{name}.tsv").read_bytes(), name
 
 
+# @openspec import-export#some-files-only
 @pytest.mark.django_db
 def test_import_reads_a_directory_with_only_the_files_it_has(tmp_path: Path) -> None:
     """A hand-written `opportunities.tsv` is all that is needed."""
@@ -93,6 +98,7 @@ def test_import_reads_a_directory_with_only_the_files_it_has(tmp_path: Path) -> 
     assert "opportunities: 1 created, 0 skipped" in output
 
 
+# @openspec import-export#again
 @pytest.mark.django_db
 def test_a_second_import_reports_everything_skipped(tmp_path: Path) -> None:
     """The report says what was skipped as well as what was made."""
@@ -104,6 +110,7 @@ def test_a_second_import_reports_everything_skipped(tmp_path: Path) -> None:
     assert "opportunities: 0 created, 1 skipped" in output
 
 
+# @openspec import-export#dry-run
 @pytest.mark.django_db
 def test_dry_run_prints_the_report_and_writes_nothing(tmp_path: Path) -> None:
     """The preview is the real import, rolled back."""
@@ -116,6 +123,7 @@ def test_dry_run_prints_the_report_and_writes_nothing(tmp_path: Path) -> None:
     assert not Company.objects.exists()
 
 
+# @openspec import-export#bad-rows
 @pytest.mark.django_db
 def test_every_problem_is_listed_with_file_line_and_column(tmp_path: Path) -> None:
     """One failure, all the problems, and nothing written."""
@@ -140,6 +148,7 @@ def test_every_problem_is_listed_with_file_line_and_column(tmp_path: Path) -> No
     assert not Opportunity.objects.exists()
 
 
+# @openspec import-export#wrong-header
 @pytest.mark.django_db
 def test_a_bad_header_stops_before_anything_is_imported(tmp_path: Path) -> None:
     """With the columns wrong every row would be, so only the header is reported."""
@@ -151,6 +160,7 @@ def test_a_bad_header_stops_before_anything_is_imported(tmp_path: Path) -> None:
     assert not Opportunity.objects.exists()
 
 
+# @openspec import-export#windows-encoding
 @pytest.mark.django_db
 def test_a_cp1252_file_is_read_and_said_so(tmp_path: Path) -> None:
     """A LibreOffice re-save on Windows must not be refused."""
@@ -164,6 +174,7 @@ def test_a_cp1252_file_is_read_and_said_so(tmp_path: Path) -> None:
     assert "opportunities.tsv is not UTF-8" in output
 
 
+# @openspec import-export#wrong-folder
 @pytest.mark.django_db
 def test_a_directory_with_no_tsv_files_is_an_error(tmp_path: Path) -> None:
     """Typing the wrong path should not look like a successful empty import."""
@@ -171,6 +182,7 @@ def test_a_directory_with_no_tsv_files_is_an_error(tmp_path: Path) -> None:
         run("import_tsv", str(tmp_path))
 
 
+# @openspec import-export#wrong-folder
 @pytest.mark.django_db
 def test_a_directory_that_does_not_exist_is_an_error(tmp_path: Path) -> None:
     """Said plainly rather than as a traceback."""

@@ -1,6 +1,6 @@
 {# How each of a step's values prints. #}
 {# The state prints no placeholder text: UNREMARKABLE's name is empty by design #}
-{# (§6.1), so printing one would put a label on the card the data says has none. #}
+{#, so printing one would put a label on the card the data says has none. #}
 {# The box stays clickable and `aria-label` says what it is. #}
 {% url 'field' kind='steps' pk=step.pk field=field as value_url %}
 {% if field == "title" %}

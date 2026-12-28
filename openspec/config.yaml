@@ -1,0 +1,7 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  The architecture and the rules that are easy to break are in AGENTS.md, and the
+  reasons for them in docs/design.md; designs must respect them or change them
+  explicitly. One user, on a laptop and a phone. Everything works without JavaScript.

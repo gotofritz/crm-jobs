@@ -1,4 +1,4 @@
-/* Progressive enhancement for the board — plan 001 §7.
+/* Progressive enhancement for the board.
  *
  * The one hand-written script in the project. No build step: this is the file
  * the browser runs. Everything it does is an enhancement, so a browser that
@@ -25,7 +25,7 @@
  * offer one. Nothing else about editing needs it — the input is a real form and
  * posts on its own.
  *
- * It also runs the bulk bar (plan 006). The server renders the bar usable —
+ * It also runs the bulk bar. The server renders the bar usable —
  * the select and the button enabled, the all/none toggle hidden — so a browser
  * without the script can still tick rows and submit. With it, the toggle
  * appears, and the select and button wait for a tick.
@@ -33,7 +33,7 @@
  * Since phase 4 it has two jobs more, both about rows htmx has just swapped in.
  * A swapped row has never been through `apply`, so its arrows, notes clamp and
  * description toggle would be the only ones on the page that did not work; and
- * a row a create has just made lands in sorted order rather than on top (§6.6),
+ * a row a create has just made lands in sorted order rather than on top,
  * so it is scrolled to and then unmarked. Neither is required: without the
  * script the server still answers every mutation, the browser still reloads the
  * board, and `?new=<id>` still says which row is the new one.
@@ -231,7 +231,7 @@
   }
 
   // A create lands the row in sorted order rather than floating it to the top,
-  // so the answer to "where did it go" is to go there (§6.6). The mark is a
+  // so the answer to "where did it go" is to go there. The mark is a
   // moment, not a state: it is cleared once it has been acted on, or a later
   // swap would re-announce a row that is no longer new.
   function announceNewRow() {
@@ -368,7 +368,7 @@
     apply();
     syncBulk();
     // The scriptless path lands here: the server redirected to `/?new=<id>` and
-    // the board rendered the mark into the page (§6.6).
+    // the board rendered the mark into the page.
     announceNewRow();
   }
 

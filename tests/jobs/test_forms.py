@@ -1,4 +1,4 @@
-"""The forms — plan 001 §6.9, and the boundary in AGENTS.md.
+"""The forms, and the boundary in AGENTS.md.
 
 Every picklist on these forms is a text input: typing a name is what creates
 the row, so there are no management screens to keep in step. `State` is the one
@@ -34,9 +34,10 @@ def step_data(**overrides: object) -> dict[str, object]:
 # --- OpportunityForm -------------------------------------------------------
 
 
+# @openspec names#new-name
 @pytest.mark.usefixtures("db")
 def test_typing_a_new_company_creates_it() -> None:
-    """No company screen: the name on the opportunity form is the company (§6.9)."""
+    """No company screen: the name on the opportunity form is the company."""
     form = OpportunityForm(data=opportunity_data())
 
     assert form.is_valid(), form.errors
@@ -46,7 +47,7 @@ def test_typing_a_new_company_creates_it() -> None:
 
 
 def test_typing_an_existing_company_reuses_it(company: Company) -> None:
-    """Typing `Acme` again points at the same row rather than creating a second (§6.9)."""
+    """Typing `Acme` again points at the same row rather than creating a second."""
     form = OpportunityForm(data=opportunity_data(company="acme"))
     assert form.is_valid(), form.errors
 
@@ -56,9 +57,10 @@ def test_typing_an_existing_company_reuses_it(company: Company) -> None:
     assert Company.objects.count() == 1
 
 
+# @openspec names#new-name
 @pytest.mark.usefixtures("db")
 def test_a_company_created_mid_flow_needs_only_a_name() -> None:
-    """Url, LinkedIn, head office and sector are all optional (§6, phase 4)."""
+    """Url, LinkedIn, head office and sector are all optional (phase 4)."""
     form = OpportunityForm(data=opportunity_data())
     assert form.is_valid(), form.errors
 
@@ -90,9 +92,10 @@ def test_the_company_details_are_edited_from_the_opportunity_form() -> None:
     assert company.sector.name == "Fintech"
 
 
+# @openspec names#known-company
 @pytest.mark.usefixtures("db")
 def test_a_blank_company_detail_leaves_the_stored_one_alone() -> None:
-    """A create must not wipe what another opportunity filled in (§6.9).
+    """A create must not wipe what another opportunity filled in.
 
     The form was never opened on that company, so the box was blank because
     nobody filled it in rather than because someone emptied it. A form opened on
@@ -106,9 +109,10 @@ def test_a_blank_company_detail_leaves_the_stored_one_alone() -> None:
     assert form.save().company.head_office == "Leeds"
 
 
+# @openspec names#same-sector-twice
 @pytest.mark.usefixtures("db")
 def test_a_sector_is_resolved_case_insensitively() -> None:
-    """`fintech` lands on the seeded `Fintech` rather than forking it (§6.9)."""
+    """`fintech` lands on the seeded `Fintech` rather than forking it."""
     form = OpportunityForm(data=opportunity_data(company_sector="fintech"))
     assert form.is_valid(), form.errors
 
@@ -121,7 +125,7 @@ def test_a_sector_is_resolved_case_insensitively() -> None:
 
 @pytest.mark.usefixtures("db")
 def test_the_source_is_free_text_too() -> None:
-    """A source that does not exist yet is created by typing it (§6.10)."""
+    """A source that does not exist yet is created by typing it."""
     form = OpportunityForm(data=opportunity_data(source="Jobs board"))
     assert form.is_valid(), form.errors
 
@@ -132,6 +136,7 @@ def test_the_source_is_free_text_too() -> None:
     assert Source.objects.filter(name="Jobs board").exists()
 
 
+# @openspec names#left-empty
 @pytest.mark.usefixtures("db")
 def test_a_blank_source_leaves_the_opportunity_without_one() -> None:
     """Source is optional, and blank must not leave an empty `Source` row behind."""
@@ -144,7 +149,7 @@ def test_a_blank_source_leaves_the_opportunity_without_one() -> None:
 
 @pytest.mark.usefixtures("db")
 def test_the_contact_is_free_text_too() -> None:
-    """Typing a person's name is how a contact is attached (§6.9)."""
+    """Typing a person's name is how a contact is attached."""
     form = OpportunityForm(data=opportunity_data(contact="Ada Lovelace"))
     assert form.is_valid(), form.errors
 
@@ -154,6 +159,7 @@ def test_the_contact_is_free_text_too() -> None:
     assert opportunity.contact.name == "Ada Lovelace"
 
 
+# @openspec opportunities#company-missing
 @pytest.mark.usefixtures("db")
 def test_an_opportunity_without_a_company_is_invalid() -> None:
     """The one field a company needs is the one field the form insists on."""
@@ -163,18 +169,20 @@ def test_an_opportunity_without_a_company_is_invalid() -> None:
     assert "company" in form.errors
 
 
+# @openspec opportunities#title-missing
 @pytest.mark.usefixtures("db")
 def test_an_opportunity_without_a_title_is_invalid() -> None:
-    """`position` is free text (§6.8), but it is not optional."""
+    """`position` is free text, but it is not optional."""
     form = OpportunityForm(data=opportunity_data(title=""))
 
     assert not form.is_valid()
     assert "title" in form.errors
 
 
+# @openspec names#form-refused
 @pytest.mark.usefixtures("db")
 def test_an_invalid_form_creates_no_company() -> None:
-    """A form that will not save must not leave a picklist row behind (§6.9)."""
+    """A form that will not save must not leave a picklist row behind."""
     OpportunityForm(data=opportunity_data(title="")).is_valid()
 
     assert not Company.objects.filter(name="Northwind Analytics").exists()
@@ -188,7 +196,7 @@ def test_editing_an_opportunity_offers_its_current_names(opportunity: Opportunit
 
 
 def test_editing_an_opportunity_updates_it(opportunity: Opportunity) -> None:
-    """Editing the first opportunity updates rather than duplicates it (§4.6 regression).
+    """Editing the first opportunity updates rather than duplicates it (falsy-index regression).
 
     The GAS app tested `if (data.id)`, and index `0` is falsy, so editing the
     first row silently created a second. Real primary keys remove the class of
@@ -225,8 +233,9 @@ def test_a_step_is_saved_against_its_opportunity(opportunity: Opportunity) -> No
     assert step.state.slug == "due"
 
 
+# @openspec steps#two-contacts
 def test_a_step_keeps_several_contacts(opportunity: Opportunity) -> None:
-    """Contacts are a comma-separated list, each resolved the way a company is (§6.9)."""
+    """Contacts are a comma-separated list, each resolved the way a company is."""
     form = StepForm(data=step_data(contacts="Ada Lovelace, Grace Hopper"), opportunity=opportunity)
     assert form.is_valid(), form.errors
 
@@ -238,7 +247,7 @@ def test_a_step_keeps_several_contacts(opportunity: Opportunity) -> None:
 def test_a_step_reuses_a_contact_that_already_exists(
     opportunity: Opportunity, contact: Contact
 ) -> None:
-    """Typing a known name attaches the stored person rather than a namesake (§6.9)."""
+    """Typing a known name attaches the stored person rather than a namesake."""
     form = StepForm(data=step_data(contacts="ada lovelace"), opportunity=opportunity)
     assert form.is_valid(), form.errors
 
@@ -246,24 +255,27 @@ def test_a_step_reuses_a_contact_that_already_exists(
     assert Contact.objects.count() == 1
 
 
+# @openspec steps#no-time
 def test_a_step_with_no_time_is_valid(opportunity: Opportunity) -> None:
-    """The sheet stored ':' for an unset time, and the port keeps it optional (§4.5)."""
+    """The sheet stored ':' for an unset time, and the port keeps it optional."""
     form = StepForm(data=step_data(), opportunity=opportunity)
     assert form.is_valid(), form.errors
 
     assert form.save().time is None
 
 
+# @openspec steps#no-state
 def test_a_step_needs_a_state(opportunity: Opportunity) -> None:
-    """A state is chosen, not typed: a new one needs a group and a rank (§6.10)."""
+    """A state is chosen, not typed: a new one needs a group and a rank."""
     form = StepForm(data=step_data(state=""), opportunity=opportunity)
 
     assert not form.is_valid()
     assert "state" in form.errors
 
 
+# @openspec states#choosing
 def test_the_state_field_is_a_choice_not_free_text(opportunity: Opportunity) -> None:
-    """Unlike every other picklist, a state cannot be invented by typing (§6.10).
+    """Unlike every other picklist, a state cannot be invented by typing.
 
     A new state needs a group and a `sort_order` — a decision in code — so the
     field offers the stored ones and nothing else.
@@ -288,7 +300,7 @@ def test_editing_a_step_offers_its_current_contacts(
 
 
 def test_editing_a_step_updates_rather_than_duplicates(opportunity: Opportunity) -> None:
-    """The §4.6 falsy-index bug hit a first step too; primary keys remove it."""
+    """The falsy-index bug hit a first step too; primary keys remove it."""
     step = Step.objects.create(
         opportunity=opportunity, state=State.objects.get(slug="due"), date=dt.date(2026, 2, 1)
     )
@@ -315,6 +327,7 @@ def test_a_note_is_saved_against_its_opportunity(opportunity: Opportunity) -> No
     assert note.body == "Recruiter answered within a day"
 
 
+# @openspec notes#empty-note
 def test_an_empty_note_is_invalid(opportunity: Opportunity) -> None:
     """A note with no body is nothing; the form says so rather than storing it."""
     form = NoteForm(data={"body": "   "}, opportunity=opportunity)
@@ -323,8 +336,9 @@ def test_an_empty_note_is_invalid(opportunity: Opportunity) -> None:
     assert "body" in form.errors
 
 
+# @openspec job-descriptions#edited-in-place
 def test_the_job_description_is_edited_on_its_own(opportunity: Opportunity) -> None:
-    """The pasted ad gets a dialog of its own, the way comments did (§4.4)."""
+    """The pasted ad gets a dialog of its own, the way comments did."""
     form = JobDescriptionForm(
         data={"job_description": "Python, Django, Postgres."}, instance=opportunity
     )
@@ -333,6 +347,7 @@ def test_the_job_description_is_edited_on_its_own(opportunity: Opportunity) -> N
     assert form.save().job_description == "Python, Django, Postgres."
 
 
+# @openspec job-descriptions#emptied
 def test_the_job_description_may_be_emptied(opportunity: Opportunity) -> None:
     """Deleting the ad is clearing the field, not a separate action."""
     opportunity.job_description = "Something pasted in error"

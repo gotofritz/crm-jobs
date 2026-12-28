@@ -18,18 +18,19 @@ src/config/   settings (read from the environment), urls, wsgi
 src/jobs/     the app: models, ordering, forms, views, templates, commands
 assets/       the CSS sources; static/ holds the compiled CSS, htmx and board.js
 infra/        Terraform for the repository's settings on GitHub
-docs/         initial-context, plans, archive
+openspec/     what the app does, and the changes to come
+docs/         design.md, the reasons
 ```
 
-In production, once `docs/plans/002-deploy-to-vps.md` is built:
+In production, once `openspec/changes/deploy-to-vps` is built:
 
 ```
 browser -> Caddy (TLS + basic_auth) -> gunicorn 127.0.0.1:8000 -> Django -> SQLite
 ```
 
-`docs/initial-context.md` has the design of each part, and is long. Find the section with
-`grep -n '^#' docs/initial-context.md`, and read only what your change touches. Update it, and
-the sections here, before merging a change to the architecture, boundaries or core patterns.
+`docs/design.md` has the reasons, and the decisions to keep. Read the section your change touches,
+and update it, and the sections here, before merging a change to the architecture, boundaries or
+core patterns. Behaviour goes in the specs, not there.
 
 ## Boundaries
 
@@ -62,7 +63,7 @@ A hex value in `models.py` means the design is wrong.
   stylesheet, with a `data-group` fallback.
 - `static/js/board.js` is the one script written by hand. Without it every summary is
   open and the steps scroll. `.has-js` scopes the rules that depend on it.
-- Before changing a row's layout, read "The board" in `docs/initial-context.md`. Easy to break:
+- Before changing a row's layout, read "The board" in `docs/design.md`. Easy to break:
   the track scrolls and not the row, `--row-spacing` stays larger than `--board-gap`, and the
   tray's edge is never dashed, because dashed means GHOSTED.
 
@@ -74,13 +75,21 @@ A hex value in `models.py` means the design is wrong.
   placeholder hash.
 - Check that a backup restores before a change that could lose data.
 
-## Plans
+## Specs
 
-- `docs/plans/` holds the plans from before OpenSpec that are not built yet. A new change goes
-  through OpenSpec.
-- A finished plan moves to `docs/archive/` in the same PR, with `git mv` and the same name,
-  `NNN-name-of-plan.md`. Update the links to it. `tests/test_plans.py` checks the names and
-  that no number is used twice.
+What the app does is in `openspec/specs/<area>/spec.md`: read only the areas you change. A test
+names the scenario it covers in a comment above it:
+
+```python
+# @openspec steps#same-state
+def test_choosing_the_same_state_changes_nothing(...) -> None:
+```
+
+- The reference is `<area>#<scenario>`, in lower case, every run of other characters one hyphen.
+  Use `<area>#<requirement>#<scenario>` when two requirements of an area share a scenario name.
+- `make scenarios` (part of `make qa`) fails on a scenario with no test, and on a reference to no
+  scenario. It needs `npm install -g @fission-ai/openspec@2.4.1`.
+- It does not check `openspec/changes/`: add the references in the PR that archives the change.
 
 ## Only here
 

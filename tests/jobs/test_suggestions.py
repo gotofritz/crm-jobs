@@ -1,4 +1,4 @@
-"""The picklists suggest what is already there — plan 001 §6.9.
+"""The picklists suggest what is already there.
 
 Typing a name is how a company, contact, source or sector gets created, so the
 input has to offer the ones that exist or the same thing gets typed two ways.
@@ -61,6 +61,7 @@ def options_in(html: str, list_id: str) -> set[str]:
     return set(re.findall(r'<option value="([^"]*)"', block[1]))
 
 
+# @openspec names#suggested
 @pytest.mark.parametrize(("field", "list_id"), sorted(SUGGESTED.items()))
 def test_a_picklist_input_points_at_its_datalist(
     client: Client, opportunity: Opportunity, field: str, list_id: str
@@ -81,6 +82,7 @@ def test_the_datalist_it_points_at_is_on_the_page(
     assert f'<datalist id="{list_id}">' in html
 
 
+# @openspec names#suggested
 def test_the_suggestions_are_what_is_in_the_database(
     client: Client, opportunity: Opportunity
 ) -> None:
@@ -96,16 +98,18 @@ def test_the_suggestions_are_what_is_in_the_database(
     assert "Acme" in options_in(html, "companies-list")
 
 
+# @openspec names#new-installation
 def test_the_seeded_picklists_are_suggested(client: Client, opportunity: Opportunity) -> None:
-    """A fresh database ships sources and sectors, and those are suggestions too (§6.10)."""
+    """A fresh database ships sources and sectors, and those are suggestions too."""
     html = client.get(f"/opportunities/{opportunity.pk}/edit", headers=HTMX).content.decode()
 
     assert "LinkedIn" in options_in(html, "sources-list")
     assert "Fintech" in options_in(html, "sectors-list")
 
 
+# @openspec names#not-on-the-list
 def test_a_suggestion_is_not_a_constraint(client: Client, opportunity: Opportunity) -> None:
-    """Typing a new name still creates it — the list suggests, it does not limit (§6.9)."""
+    """Typing a new name still creates it — the list suggests, it does not limit."""
     html = client.get(f"/opportunities/{opportunity.pk}/edit", headers=HTMX).content.decode()
 
     assert "<select" not in input_for(html, "company_sector")
@@ -131,6 +135,7 @@ def test_the_browser_history_does_not_compete_with_it(
 # --- Editing one value on its own ------------------------------------------
 
 
+# @openspec names#in-a-single-value
 def test_a_single_value_is_suggested_too(client: Client, opportunity: Opportunity) -> None:
     """Clicking the sector opens the same input, so it gets the same list."""
     html = client.get(
@@ -141,6 +146,7 @@ def test_a_single_value_is_suggested_too(client: Client, opportunity: Opportunit
     assert "Fintech" in options_in(html, "sectors-list")
 
 
+# @openspec names#in-a-single-value
 def test_a_single_value_carries_only_the_list_it_uses(
     client: Client, opportunity: Opportunity
 ) -> None:
@@ -154,7 +160,7 @@ def test_a_single_value_carries_only_the_list_it_uses(
 
 
 def test_a_value_with_no_picklist_carries_no_list(client: Client, opportunity: Opportunity) -> None:
-    """A job title is free text with nothing to suggest (§6.8)."""
+    """A job title is free text with nothing to suggest."""
     html = client.get(f"/opportunities/{opportunity.pk}/field/title", headers=HTMX).content.decode()
 
     assert "<datalist" not in html
@@ -164,7 +170,7 @@ def test_a_value_with_no_picklist_carries_no_list(client: Client, opportunity: O
 
 
 def test_a_steps_contacts_are_suggested(client: Client, step: Step) -> None:
-    """Several names, comma separated, each resolved the way a company is (§6.9)."""
+    """Several names, comma separated, each resolved the way a company is."""
     html = client.get(f"/steps/{step.pk}/edit", headers=HTMX).content.decode()
 
     assert 'list="contacts-list"' in input_for(html, "contacts")
@@ -190,6 +196,7 @@ def test_a_blank_row_suggests_too(client: Client) -> None:
     assert "Acme" in options_in(html, "companies-list")
 
 
+# @openspec names#contacts-of-a-step
 def test_a_blank_step_suggests_contacts(client: Client, opportunity: Opportunity) -> None:
     """Same for the card the `+` puts in the track."""
     html = client.get(f"/opportunities/{opportunity.pk}/steps/new", headers=HTMX).content.decode()
@@ -197,6 +204,7 @@ def test_a_blank_step_suggests_contacts(client: Client, opportunity: Opportunity
     assert 'list="contacts-list"' in input_for(html, "contacts")
 
 
+# @openspec names#order
 @pytest.mark.usefixtures("db")
 def test_the_suggestions_are_in_a_settled_order(client: Client) -> None:
     """Alphabetical, so the list does not reshuffle as rows are added."""
@@ -213,7 +221,7 @@ def test_the_suggestions_are_in_a_settled_order(client: Client) -> None:
 
 @pytest.mark.usefixtures("db")
 def test_every_source_is_offered(client: Client) -> None:
-    """The five the seed ships, plus anything typed since (§6.10)."""
+    """The five the seed ships, plus anything typed since."""
     Source.objects.create(name="Jobs board")
 
     html = client.get("/opportunities/new", headers=HTMX).content.decode()

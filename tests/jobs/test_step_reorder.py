@@ -1,9 +1,9 @@
-"""Changing a step's state re-renders its row — plan 001 §4.5, §6.3.
+"""Changing a step's state re-renders its row.
 
 A value usually swaps itself and nothing else, which is the cheapest correct
 swap. A step's state is not usually: the card's colour comes from `data-state`
-on the card, and the card's place in the track comes from the state's group
-(§4.5). Swap the value alone and both go stale — the card keeps the old colour
+on the card, and the card's place in the track comes from the state's group.
+Swap the value alone and both go stale — the card keeps the old colour
 and stays where it was until the page is reloaded.
 
 So a step's field answers with the row. The board still answers for itself when
@@ -50,6 +50,7 @@ def cards(html: str) -> list[str]:
     return re.findall(r'<article class="card card--step"\s*\n?\s*data-state="([^"]*)"', html)
 
 
+# @openspec steps#new-state
 def test_changing_a_state_answers_with_the_row(
     client: Client, track: list[Step], opportunity: Opportunity
 ) -> None:
@@ -65,8 +66,9 @@ def test_changing_a_state_answers_with_the_row(
     assert f'id="opportunity-{opportunity.pk}"' in body
 
 
+# @openspec steps#new-state
 def test_the_card_takes_its_new_colour(client: Client, track: list[Step]) -> None:
-    """`data-state` is on the card, not on the value inside it (§6.3)."""
+    """`data-state` is on the card, not on the value inside it."""
     overdue = track[0]
 
     body = client.post(
@@ -79,8 +81,9 @@ def test_the_card_takes_its_new_colour(client: Client, track: list[Step]) -> Non
     assert "overdue" not in cards(body)
 
 
+# @openspec steps#new-state
 def test_the_track_re_sorts(client: Client, track: list[Step]) -> None:
-    """Demoting the leading step puts the other one in front (§4.5)."""
+    """Demoting the leading step puts the other one in front."""
     overdue = track[0]
 
     before = client.get("/").content.decode()
@@ -92,10 +95,11 @@ def test_the_track_re_sorts(client: Client, track: list[Step]) -> None:
         headers=HTMX,
     ).content.decode()
 
-    # Both COMPLETE now, so the later one leads — the inverted date rule (§4.5).
+    # Both COMPLETE now, so the later one leads — the inverted date rule.
     assert cards(body) == ["unremarkable", "ghosted"]
 
 
+# @openspec steps#new-date
 def test_changing_a_step_date_re_sorts_too(client: Client, opportunity: Opportunity) -> None:
     """The date is the tie-break, so it moves cards inside a group as well."""
     for day in ("2026-02-01", "2026-03-01"):
@@ -114,10 +118,11 @@ def test_changing_a_step_date_re_sorts_too(client: Client, opportunity: Opportun
     assert body.index("2026-03-01") < body.index("2026-01-01")
 
 
+# @openspec steps#row-moves
 def test_a_state_that_moves_the_row_still_answers_with_the_board(
     client: Client, track: list[Step], company: Company
 ) -> None:
-    """The board outranks the row when the board is what changed (§4.5)."""
+    """The board outranks the row when the board is what changed."""
     other = Opportunity.objects.create(company=company, title="Other", date=dt.date(2026, 1, 6))
     Step.objects.create(
         opportunity=other, state=State.objects.get(slug="due"), date=dt.date(2026, 1, 9)

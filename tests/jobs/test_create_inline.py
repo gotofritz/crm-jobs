@@ -1,4 +1,4 @@
-"""Creating is a blank card in edit mode — plan 001 §7, and no drawer left.
+"""Creating is a blank card in edit mode, and no drawer left.
 
 A new opportunity is a blank row at the top of the board with every field
 showing; a new step is a blank card at the near end of the track; a new note is
@@ -53,6 +53,7 @@ def test_the_drawer_partials_are_gone(project_root) -> None:
 # --- A new opportunity -----------------------------------------------------
 
 
+# @openspec opportunities#empty-row
 @pytest.mark.usefixtures("db")
 def test_a_new_opportunity_is_a_blank_row(client: Client) -> None:
     """`GET /opportunities/new` gives a row, not a panel."""
@@ -63,6 +64,7 @@ def test_a_new_opportunity_is_a_blank_row(client: Client) -> None:
     assert "<form" in body
 
 
+# @openspec opportunities#empty-row
 @pytest.mark.usefixtures("db")
 def test_the_blank_row_shows_every_field(client: Client) -> None:
     """It is a card in edit mode, so it looks like one."""
@@ -72,6 +74,7 @@ def test_the_blank_row_shows_every_field(client: Client) -> None:
         assert f'name="{name}"' in body, name
 
 
+# @openspec opportunities#empty-row
 @pytest.mark.usefixtures("db")
 def test_the_blank_row_saves_with_one_submit(client: Client) -> None:
     """There is no row yet, so there is nothing to save a single field into."""
@@ -85,6 +88,7 @@ def test_the_blank_row_saves_with_one_submit(client: Client) -> None:
     assert Opportunity.objects.count() == 1
 
 
+# @openspec opportunities#empty-row
 @pytest.mark.usefixtures("db")
 def test_the_blank_row_goes_at_the_top(client: Client) -> None:
     """Nothing sorts it — it has no steps yet — so it is put where it is seen."""
@@ -93,6 +97,7 @@ def test_the_blank_row_goes_at_the_top(client: Client) -> None:
     assert "hx-swap-oob" not in body
 
 
+# @openspec opportunities#cancelled
 @pytest.mark.usefixtures("db")
 def test_cancelling_a_blank_row_takes_it_away(client: Client) -> None:
     """Nothing was created, so there is nothing to put back."""
@@ -103,9 +108,10 @@ def test_cancelling_a_blank_row_takes_it_away(client: Client) -> None:
     assert Opportunity.objects.count() == 0
 
 
+# @openspec opportunities#cancelled
 @pytest.mark.usefixtures("db")
 def test_the_blank_row_says_where_to_cancel_to(client: Client) -> None:
-    """Escape reads it off the form, the same way an edited value does (§7)."""
+    """Escape reads it off the form, the same way an edited value does."""
     body = client.get("/opportunities/new", headers=HTMX).content.decode()
 
     assert 'data-cancel="/new/cancel"' in body
@@ -114,6 +120,7 @@ def test_the_blank_row_says_where_to_cancel_to(client: Client) -> None:
 # --- A new step ------------------------------------------------------------
 
 
+# @openspec steps#empty-card
 def test_a_new_step_is_a_blank_card(client: Client, opportunity: Opportunity) -> None:
     """`+` puts a card in the track rather than opening a panel."""
     body = client.get(f"/opportunities/{opportunity.pk}/steps/new", headers=HTMX).content.decode()
@@ -123,6 +130,7 @@ def test_a_new_step_is_a_blank_card(client: Client, opportunity: Opportunity) ->
     assert 'name="state"' in body
 
 
+# @openspec steps#empty-card
 def test_the_blank_step_saves_with_one_submit(client: Client, opportunity: Opportunity) -> None:
     """Same reason: the step does not exist until it is submitted."""
     from jobs.models import State
@@ -140,6 +148,7 @@ def test_the_blank_step_saves_with_one_submit(client: Client, opportunity: Oppor
 # --- A new note ------------------------------------------------------------
 
 
+# @openspec notes#new-note
 def test_a_new_note_is_a_blank_item(client: Client, opportunity: Opportunity) -> None:
     """A note is one field, so its blank is one input in the list."""
     body = client.get(f"/opportunities/{opportunity.pk}/notes/new", headers=HTMX).content.decode()
@@ -148,6 +157,7 @@ def test_a_new_note_is_a_blank_item(client: Client, opportunity: Opportunity) ->
     assert 'name="body"' in body
 
 
+# @openspec notes#new-note
 def test_the_blank_note_saves(client: Client, opportunity: Opportunity) -> None:
     """And comes back as the row it was written on."""
     response = client.post(
@@ -161,15 +171,17 @@ def test_the_blank_note_saves(client: Client, opportunity: Opportunity) -> None:
 # --- Without the script ----------------------------------------------------
 
 
+# @openspec without-javascript#opening-a-form
 @pytest.mark.usefixtures("db")
 def test_a_blank_row_asked_for_without_htmx_is_a_page(client: Client) -> None:
-    """The board is still usable with nothing running (§7)."""
+    """The board is still usable with nothing running."""
     response = client.get("/opportunities/new")
 
     assert response.status_code == 200
     assert "<!doctype html>" in response.content.decode().lower()
 
 
+# @openspec without-javascript#controls
 @pytest.mark.usefixtures("opportunity")
 def test_every_control_is_still_a_link_or_a_form(client: Client) -> None:
     """Every `hx-get` on an anchor with an `href`, every `hx-post` on a form."""

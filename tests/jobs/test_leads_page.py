@@ -1,4 +1,4 @@
-"""The sources page — plan 010.
+"""The sources page.
 
 A page of places to look for future opportunities: a link and some notes each,
 with create, update and delete. Plain forms, so it works without the script.
@@ -35,6 +35,7 @@ def test_str_is_the_name(lead: Lead) -> None:
     assert str(lead) == "Example board"
 
 
+# @openspec sources-page#opening-the-page
 def test_the_page_lists_sources_and_offers_a_blank_form(client: Client, lead: Lead) -> None:
     """Sources are shown read-only, each with Edit and Delete, plus a form to add one."""
     response = client.get(reverse("leads"))
@@ -49,6 +50,7 @@ def test_the_page_lists_sources_and_offers_a_blank_form(client: Client, lead: Le
     assert not _has_update_form(body, lead)
 
 
+# @openspec sources-page#opening-the-page
 @pytest.mark.usefixtures("lead")
 def test_the_link_is_clickable(client: Client) -> None:
     """Read-only, the link is an anchor that leaves the app safely."""
@@ -58,6 +60,7 @@ def test_the_link_is_clickable(client: Client) -> None:
     assert 'rel="noopener noreferrer"' in body
 
 
+# @openspec sources-page#edited
 def test_edit_opens_the_form_with_save_and_cancel(client: Client, lead: Lead) -> None:
     """`?edit=<pk>` swaps that one row for its form; Cancel is a plain link back."""
     other = Lead.objects.create(name="Other", url="https://other.example.com")
@@ -79,12 +82,14 @@ def test_edit_of_an_unknown_row_shows_the_plain_page(client: Client, lead: Lead)
         assert not _has_update_form(response.content.decode(), lead)
 
 
+# @openspec sources-page#nothing-yet
 @pytest.mark.usefixtures("db")
 def test_the_empty_page_still_renders(client: Client) -> None:
     """No sources yet is not an error."""
     assert client.get(reverse("leads")).status_code == 200
 
 
+# @openspec sources-page#order
 @pytest.mark.usefixtures("db")
 def test_newest_source_first(client: Client) -> None:
     """The latest addition is the one at the top."""
@@ -96,6 +101,7 @@ def test_newest_source_first(client: Client) -> None:
     assert body.index("new.example.com") < body.index("old.example.com")
 
 
+# @openspec sources-page#added
 @pytest.mark.usefixtures("db")
 def test_create_saves_and_redirects_back(client: Client) -> None:
     """A valid post adds a row and returns to the page."""
@@ -114,6 +120,7 @@ def test_create_saves_and_redirects_back(client: Client) -> None:
     )
 
 
+# @openspec sources-page#added
 @pytest.mark.usefixtures("db")
 def test_create_with_notes_left_blank(client: Client) -> None:
     """Notes are optional."""
@@ -122,6 +129,7 @@ def test_create_with_notes_left_blank(client: Client) -> None:
     assert Lead.objects.get().notes == ""
 
 
+# @openspec sources-page#not-valid
 @pytest.mark.parametrize(
     "posted",
     [
@@ -142,6 +150,7 @@ def test_create_rejects_a_missing_name_or_bad_link(client: Client, posted: dict[
     assert "kept" in body
 
 
+# @openspec sources-page#edited
 def test_update_changes_the_row(client: Client, lead: Lead) -> None:
     """Saving a row writes both fields."""
     response = client.post(
@@ -158,6 +167,7 @@ def test_update_changes_the_row(client: Client, lead: Lead) -> None:
     )
 
 
+# @openspec sources-page#edited-with-a-bad-link
 def test_update_rejects_a_bad_link(client: Client, lead: Lead) -> None:
     """A bad edit leaves the stored row alone and shows the error."""
     response = client.post(
@@ -181,6 +191,7 @@ def test_update_unknown_is_404(client: Client) -> None:
     assert response.status_code == 404
 
 
+# @openspec sources-page#deleted
 def test_delete_removes_the_row(client: Client, lead: Lead) -> None:
     """Delete is a POST and goes back to the page."""
     response = client.post(reverse("lead-delete", args=[lead.pk]))
@@ -189,6 +200,7 @@ def test_delete_removes_the_row(client: Client, lead: Lead) -> None:
     assert not Lead.objects.exists()
 
 
+# @openspec sources-page#deleted
 def test_delete_needs_post(client: Client, lead: Lead) -> None:
     """A GET must never delete."""
     response = client.get(reverse("lead-delete", args=[lead.pk]))
@@ -197,6 +209,7 @@ def test_delete_needs_post(client: Client, lead: Lead) -> None:
     assert Lead.objects.exists()
 
 
+# @openspec sources-page#from-the-board
 @pytest.mark.usefixtures("db")
 def test_the_board_links_to_the_page(client: Client) -> None:
     """The way in is from the board's header, and the way back is on the page."""

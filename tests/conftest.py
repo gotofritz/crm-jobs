@@ -19,13 +19,13 @@ def project_root() -> Path:
 
 @pytest.fixture(scope="session")
 def palette_css() -> str:
-    """The one stylesheet that knows what a state looks like (§6.3)."""
+    """The one stylesheet that knows what a state looks like."""
     return (PROJECT_ROOT / "assets" / "states.css").read_text()
 
 
 @pytest.fixture(scope="session")
 def layout_css() -> str:
-    """The stylesheet that owns the board's layout contract (§7)."""
+    """The stylesheet that owns the board's layout contract."""
     return (PROJECT_ROOT / "assets" / "board.css").read_text()
 
 
@@ -37,7 +37,7 @@ def tailwind_input() -> str:
 
 @pytest.fixture(scope="session")
 def board_js() -> str:
-    """The one script the board loads (§7)."""
+    """The one script the board loads."""
     return (PROJECT_ROOT / "static" / "js" / "board.js").read_text()
 
 
@@ -61,7 +61,7 @@ def contact(db: None) -> Contact:
 
 @pytest.fixture
 def state(db: None) -> State:
-    """The seeded state a new opportunity's first step lands in (§6.6)."""
+    """The seeded state a new opportunity's first step lands in."""
     return State.objects.get(slug="unremarkable")
 
 

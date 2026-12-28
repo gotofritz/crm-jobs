@@ -1,9 +1,9 @@
 {# A row is two blocks — the summary and the steps — and, when there is an ad to #}
 {# show, a third that wraps onto a line of its own underneath them. On a phone #}
-{# all three stack (§7). #}
+{# all three stack. #}
 {# `data-new` marks the row a create just made, so it can be highlighted and #}
 {# scrolled to: "I added something and it moved" is answered in presentation, #}
-{# not by floating new rows to the top (§6.6). #}
+{# not by floating new rows to the top. #}
 <section class="opportunity" id="opportunity-{{ opportunity.pk }}"
          {% if new_pk == opportunity.pk %}data-new{% endif %}>
   {% include "jobs/_summary_card.html" %}

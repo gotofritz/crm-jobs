@@ -1,4 +1,4 @@
-"""Edit mode, and the empty fields it is the only way to reach — plan 001 §7.
+"""Edit mode, and the empty fields it is the only way to reach.
 
 A card shows what it has. A field with nothing in it is a label and a dash
 taking up an 18rem column, so it is not shown at all — which leaves no way to
@@ -51,6 +51,7 @@ def furnished(opportunity: Opportunity) -> Opportunity:
 # --- An empty field is not on the card -------------------------------------
 
 
+# @openspec board#empty-optional-field
 @pytest.mark.usefixtures("opportunity")
 def test_an_empty_optional_field_is_not_shown(client: Client) -> None:
     """A label and a dash is an 18rem column spent on nothing."""
@@ -60,6 +61,7 @@ def test_an_empty_optional_field_is_not_shown(client: Client) -> None:
         assert f"<dt>{label}</dt>" not in html, label
 
 
+# @openspec board#filled-optional-field
 @pytest.mark.usefixtures("furnished")
 def test_a_filled_optional_field_is_shown(client: Client) -> None:
     """What the row has, the row prints."""
@@ -70,6 +72,7 @@ def test_a_filled_optional_field_is_shown(client: Client) -> None:
     assert "Leeds" in html
 
 
+# @openspec board#empty-optional-field
 @pytest.mark.usefixtures("opportunity")
 def test_the_required_fields_are_always_shown(client: Client) -> None:
     """Title, company and date cannot be empty, so they are never hidden."""
@@ -80,6 +83,7 @@ def test_the_required_fields_are_always_shown(client: Client) -> None:
     assert "<dt>Applied</dt>" in html
 
 
+# @openspec board#empty-field-of-a-step
 @pytest.mark.usefixtures("step")
 def test_an_empty_step_field_is_not_shown(client: Client) -> None:
     """A step's time and comments are optional and go the same way."""
@@ -91,6 +95,7 @@ def test_an_empty_step_field_is_not_shown(client: Client) -> None:
 # --- Edit opens everything -------------------------------------------------
 
 
+# @openspec editing#a-whole-card#opened
 def test_edit_opens_the_card_as_one_form(client: Client, opportunity: Opportunity) -> None:
     """`GET /opportunities/<id>/edit` — the whole card, not one field."""
     response = client.get(f"/opportunities/{opportunity.pk}/edit", headers=HTMX)
@@ -99,6 +104,7 @@ def test_edit_opens_the_card_as_one_form(client: Client, opportunity: Opportunit
     assert "<form" in response.content.decode()
 
 
+# @openspec editing#a-whole-card#opened
 def test_edit_shows_the_empty_fields_too(client: Client, opportunity: Opportunity) -> None:
     """Filling one in is the whole reason the button exists."""
     body = client.get(f"/opportunities/{opportunity.pk}/edit", headers=HTMX).content.decode()
@@ -107,6 +113,7 @@ def test_edit_shows_the_empty_fields_too(client: Client, opportunity: Opportunit
         assert f'name="{name}"' in body, name
 
 
+# @openspec editing#a-whole-card#opened
 def test_edit_shows_the_filled_fields_on_their_values(
     client: Client, furnished: Opportunity
 ) -> None:
@@ -117,6 +124,7 @@ def test_edit_shows_the_filled_fields_on_their_values(
     assert "Leeds" in body
 
 
+# @openspec editing#a-whole-card#opened
 def test_edit_becomes_done(client: Client, opportunity: Opportunity) -> None:
     """The button that opened it is the button that closes it."""
     normal = client.get("/").content.decode()
@@ -127,6 +135,7 @@ def test_edit_becomes_done(client: Client, opportunity: Opportunity) -> None:
     assert ">Edit<" not in editing
 
 
+# @openspec editing#done
 def test_done_saves_every_field_at_once(client: Client, opportunity: Opportunity) -> None:
     """One form, one submit — unlike a single value, which commits on blur."""
     response = client.post(
@@ -155,6 +164,7 @@ def test_done_saves_every_field_at_once(client: Client, opportunity: Opportunity
     assert opportunity.company.head_office == "Leeds"
 
 
+# @openspec editing#done
 def test_done_hides_the_ones_left_empty(client: Client, opportunity: Opportunity) -> None:
     """What comes back is the card again, and an empty field is not on it."""
     body = client.post(
@@ -171,6 +181,7 @@ def test_done_hides_the_ones_left_empty(client: Client, opportunity: Opportunity
     assert ">Done<" not in body
 
 
+# @openspec editing#a-whole-card#not-valid
 def test_an_invalid_edit_comes_back_as_the_form(client: Client, opportunity: Opportunity) -> None:
     """A required field left empty says so, and the row is not written."""
     response = client.post(
@@ -186,6 +197,7 @@ def test_an_invalid_edit_comes_back_as_the_form(client: Client, opportunity: Opp
     assert opportunity.title == "Staff Software Engineer"
 
 
+# @openspec editing#a-step
 def test_a_step_has_an_edit_mode_of_its_own(client: Client, step: Step) -> None:
     """A step card is a card, and its optional fields hide the same way."""
     body = client.get(f"/steps/{step.pk}/edit", headers=HTMX).content.decode()
@@ -194,6 +206,7 @@ def test_a_step_has_an_edit_mode_of_its_own(client: Client, step: Step) -> None:
     assert 'name="comments"' in body
 
 
+# @openspec editing#a-step
 def test_done_on_a_step_saves_it(client: Client, step: Step) -> None:
     """One submit for the whole card."""
     response = client.post(
@@ -237,6 +250,7 @@ def test_a_single_value_still_commits_on_blur(client: Client, opportunity: Oppor
 # --- Clearing a company detail ---------------------------------------------
 
 
+# @openspec editing#emptied-detail-of-the-company
 def test_done_clears_a_company_detail_that_was_emptied(
     client: Client, furnished: Opportunity
 ) -> None:
@@ -261,6 +275,7 @@ def test_done_clears_a_company_detail_that_was_emptied(
     assert furnished.company.head_office == ""
 
 
+# @openspec editing#emptied-detail-of-the-company
 def test_clicking_one_detail_and_emptying_it_clears_it(
     client: Client, furnished: Opportunity
 ) -> None:
@@ -275,6 +290,7 @@ def test_clicking_one_detail_and_emptying_it_clears_it(
     assert furnished.company.head_office == ""
 
 
+# @openspec names#known-company
 @pytest.mark.usefixtures("db")
 def test_creating_at_a_known_company_does_not_clear_its_details(client: Client) -> None:
     """A blank box on a create is a box nobody filled in, not a box someone emptied.

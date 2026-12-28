@@ -1,4 +1,4 @@
-"""Reading and writing one TSV file — plan 005 §5.
+"""Reading and writing one TSV file.
 
 Knows columns, rows and line numbers, and nothing about the ORM. The dialect is
 `excel-tab`: a cell holding a tab, a newline or a quote is quoted, so a job ad

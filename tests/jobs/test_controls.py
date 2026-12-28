@@ -1,4 +1,4 @@
-"""The row controls and the new-row highlight — plan 001 §7, §6.6.
+"""The row controls and the new-row highlight.
 
 Appearance is asserted against the stylesheet for the same reason the layout
 contract is (see `test_layout.py`): whether a new row can be found once the
@@ -6,7 +6,7 @@ board has re-sorted around it is a decision that would be expensive to get
 wrong and invisible to a unit test.
 
 Nothing here reaches into Python for a colour or a size. If one turns up in a
-template or a view, the board in §6.3 has been crossed and the test says so.
+template or a view, that boundary has been crossed and the test says so.
 """
 
 import re
@@ -50,11 +50,13 @@ def test_the_compiled_stylesheet_carries_the_editing_rules(compiled_css: str) ->
 # --- The new row -----------------------------------------------------------
 
 
+# @openspec opportunities#highlighted
 def test_the_new_row_is_highlighted_in_css(forms_css: str) -> None:
-    """`data-new` is identity; what it looks like is the stylesheet's business (§6.3)."""
+    """`data-new` is identity; what it looks like is the stylesheet's business."""
     assert "[data-new]" in forms_css
 
 
+# @openspec opportunities#less-motion
 def test_the_highlight_respects_reduced_motion(forms_css: str) -> None:
     """A highlight that animates is an animation, and some people have asked for none."""
     assert "prefers-reduced-motion: reduce" in forms_css
@@ -64,13 +66,13 @@ def test_the_highlight_respects_reduced_motion(forms_css: str) -> None:
 
 
 def test_no_colour_reaches_a_template(project_root) -> None:
-    """If a hex value reaches a template the design is wrong (§6.3)."""
+    """If a hex value reaches a template the design is wrong."""
     for template in sorted((project_root / "src" / "jobs" / "templates").rglob("*.html")):
         assert not _HEX.search(template.read_text()), template.name
 
 
 def test_no_colour_reaches_the_python(project_root) -> None:
-    """The model layer knows nothing about how anything looks, and nor do the views (§6.3)."""
+    """The model layer knows nothing about how anything looks, and nor do the views."""
     for module in ("views.py", "forms.py", "models.py", "urls.py"):
         source = (project_root / "src" / "jobs" / module).read_text()
         assert not _HEX.search(source), module
@@ -79,12 +81,13 @@ def test_no_colour_reaches_the_python(project_root) -> None:
 # --- The controls ----------------------------------------------------------
 
 
+# @openspec without-javascript#controls
 @pytest.mark.usefixtures("opportunity")
 def test_every_control_is_a_link_or_a_form() -> None:
     """Without the script the board still mutates: htmx attributes are the second channel.
 
     Every `hx-get` sits on an anchor with an `href`, and every `hx-post` on a
-    form with an `action`, so the same control works either way (§7).
+    form with an `action`, so the same control works either way.
     """
     html = Client().get("/").content.decode()
 
@@ -107,7 +110,7 @@ def test_every_mutating_form_carries_a_csrf_token() -> None:
 
 
 def test_the_script_re_enhances_a_swapped_row(board_js: str) -> None:
-    """A row htmx swapped in has never been through `apply`, so it is re-run (§7).
+    """A row htmx swapped in has never been through `apply`, so it is re-run.
 
     Without this the arrows, the notes clamp and the description toggle all stop
     working on the one row that just changed, which is the row being looked at.
@@ -115,17 +118,20 @@ def test_the_script_re_enhances_a_swapped_row(board_js: str) -> None:
     assert "htmx:afterSwap" in board_js
 
 
+# @openspec opportunities#highlighted
 def test_the_script_scrolls_a_new_row_into_view(board_js: str) -> None:
-    """The worry that a new row moved is answered in presentation (§6.6)."""
+    """The worry that a new row moved is answered in presentation."""
     assert "data-new" in board_js
     assert "scrollIntoView" in board_js
 
 
+# @openspec opportunities#highlighted
 def test_the_new_row_marker_is_cleared_after_it_is_seen(board_js: str) -> None:
     """The highlight is a moment, not a state: the next swap must not re-announce it."""
     assert "removeAttribute" in board_js
 
 
+# @openspec opportunities#less-motion
 def test_the_scroll_respects_reduced_motion(board_js: str) -> None:
     """The script already reads the query for the step arrows; the same answer applies.
 
@@ -140,6 +146,7 @@ def test_the_scroll_respects_reduced_motion(board_js: str) -> None:
 # --- Adding a step ---------------------------------------------------------
 
 
+# @openspec steps#the-control
 @pytest.mark.usefixtures("opportunity")
 def test_adding_a_step_is_a_control_on_the_steps_block() -> None:
     """A step is added where the steps are, not from a link in the summary card."""
@@ -149,6 +156,7 @@ def test_adding_a_step_is_a_control_on_the_steps_block() -> None:
     assert "Add step" not in html[: html.index("opportunity__steps")]
 
 
+# @openspec steps#the-control
 @pytest.mark.usefixtures("opportunity")
 def test_the_add_step_control_sits_against_the_summary() -> None:
     """First in the steps block, so it never scrolls away from the row it adds to.
@@ -163,7 +171,7 @@ def test_the_add_step_control_sits_against_the_summary() -> None:
 
 @pytest.mark.usefixtures("opportunity")
 def test_the_add_step_control_is_outside_the_track() -> None:
-    """Inside it, the control would scroll away with the steps (§7)."""
+    """Inside it, the control would scroll away with the steps."""
     html = Client().get("/").content.decode()
     track = re.search(r'<div class="opportunity__track"[^>]*>(.*?)</div>', html, re.DOTALL)
 
@@ -203,7 +211,7 @@ def test_the_arrows_and_the_add_control_share_one_box(layout_css: str) -> None:
 
 
 def test_the_add_control_shows_without_the_script(layout_css: str) -> None:
-    """The arrows wait for the script because only it knows if they can move (§7).
+    """The arrows wait for the script because only it knows if they can move.
 
     This one always can, so it is not gated on `.has-js` the way they are.
     """

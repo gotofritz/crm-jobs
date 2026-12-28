@@ -46,6 +46,7 @@ def _post(client: Client, opportunity: Opportunity, **extra: object) -> None:
     )
 
 
+# @openspec steps#another-state
 @pytest.mark.usefixtures("previous")
 def test_the_blank_card_offers_the_previous_state(client: Client, opportunity: Opportunity) -> None:
     """The pulldown is there, and seeded with the state the step has now."""
@@ -56,6 +57,7 @@ def test_the_blank_card_offers_the_previous_state(client: Client, opportunity: O
     assert 'name="previous_state"' in body
 
 
+# @openspec steps#first-step
 def test_a_first_step_has_no_previous(client: Client, opportunity: Opportunity) -> None:
     """Nothing to the left, so nothing to ask."""
     assert "previous_state" not in StepForm(opportunity=opportunity).fields
@@ -63,6 +65,7 @@ def test_a_first_step_has_no_previous(client: Client, opportunity: Opportunity) 
     assert "previous_state" not in body
 
 
+# @openspec steps#another-state
 def test_choosing_another_state_changes_the_previous_step(
     client: Client, opportunity: Opportunity, previous: Step
 ) -> None:
@@ -74,6 +77,7 @@ def test_choosing_another_state_changes_the_previous_step(
     assert opportunity.steps.count() == 2
 
 
+# @openspec steps#same-state
 def test_choosing_the_same_state_changes_nothing(
     client: Client, opportunity: Opportunity, previous: Step
 ) -> None:
@@ -84,6 +88,7 @@ def test_choosing_the_same_state_changes_nothing(
     assert opportunity.steps.count() == 2
 
 
+# @openspec steps#same-state
 def test_leaving_it_out_changes_nothing(
     client: Client, opportunity: Opportunity, previous: Step
 ) -> None:
@@ -94,6 +99,7 @@ def test_leaving_it_out_changes_nothing(
     assert previous.state.slug == "due"
 
 
+# @openspec steps#editing
 def test_editing_a_step_has_no_such_pulldown(previous: Step, opportunity: Opportunity) -> None:
     """Only a new step asks about the one before it."""
     form = StepForm(instance=previous, opportunity=opportunity)
