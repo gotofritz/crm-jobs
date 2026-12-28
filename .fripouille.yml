@@ -1,7 +1,7 @@
 # Created by frip discover. Declare or correct component functions here.
 # "unknown" means not decided yet: detection still applies.
 components:
-  .: {function: rest-server}
+  .: {function: django-app}
   infra: {function: unknown}
 synced:
   .:
@@ -12,6 +12,7 @@ synced:
     github/audit-python: {version: 1, path: .github/workflows/audit-python.yml}
     agents/common: {version: 1, path: .agents/rules/common.md}
     agents/deai: {version: 1, path: .agents/skills/deai/SKILL.md}
+    agents/django: {version: 1, path: .agents/rules/django.md}
     agents/openspec: {version: 1, path: .agents/rules/openspec.md}
     agents/ponytail: {version: 1, path: .agents/skills/ponytail/SKILL.md}
     agents/python: {version: 1, path: .agents/rules/python.md}

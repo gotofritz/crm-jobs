@@ -7,11 +7,11 @@ repository.
 @.agents/rules/tdd.md
 @.agents/rules/openspec.md
 @.agents/rules/python.md
+@.agents/rules/django.md
 
 ## Architecture
 
-A job tracker for one user: Django and HTMX, rendered on the server, over SQLite. No SPA, no
-Node, no JavaScript build.
+A job tracker for one user: Django and HTMX, over SQLite.
 
 ```
 src/config/   settings (read from the environment), urls, wsgi
@@ -42,33 +42,26 @@ the sections here, before merging a change to the architecture, boundaries or co
 | Markup, data attributes | templates | business rules |
 | Colour, size, spacing | CSS | models, views, templates |
 
-The models know nothing about how anything looks. A hex value in `models.py` means the design
-is wrong.
+A hex value in `models.py` means the design is wrong.
 
 ## Django
 
-- Use what Django has before adding a package: the ORM, `ModelForm`, management commands.
-  `pydantic` is only for what is outside the ORM, such as parsing configuration.
-- Migrations are committed. Never edit one that has been applied in production; add one.
+- `pydantic` is only for what is outside the ORM, such as parsing configuration.
 - Never edit the production database by hand: write a data migration or a command.
 - Views return whole rows for HTMX to swap. The board renders again only when the order
-  changes. `request.htmx` chooses between partial and full.
-- Templates are in `src/jobs/templates/jobs/`, partials prefixed `_`.
-- Tests are functions, never `django.test.TestCase`, and ask for the `db` fixture when they
-  use the database.
+  changes.
+- Templates are in `src/jobs/templates/jobs/`.
 
 ## Frontend
 
-- HTMX is vendored in `static/`, never loaded from a CDN. No dependency may pull in Node or a
-  JavaScript build.
 - `static/css/app.css` is compiled and committed: run `make css` after changing `assets/`.
   Every task that writes it passes `--minify`.
 - Paths in `assets/app.css` are relative to that file. A root-relative `@import` fails the
   build; a root-relative `@source` builds, and silently scans nothing.
-- Python and templates carry identity (`data-state`, `data-group`), and CSS decides the look.
-  The colours of the states live in one stylesheet, with a `data-group` fallback.
-- `static/js/board.js` is the one script written by hand, and only an enhancement: without it
-  every summary is open and the steps scroll. `.has-js` scopes the rules that depend on it.
+- Identity is in `data-state` and `data-group`. The colours of the states live in one
+  stylesheet, with a `data-group` fallback.
+- `static/js/board.js` is the one script written by hand. Without it every summary is
+  open and the steps scroll. `.has-js` scopes the rules that depend on it.
 - Before changing a row's layout, read "The board" in `docs/initial-context.md`. Easy to break:
   the track scrolls and not the row, `--row-spacing` stays larger than `--board-gap`, and the
   tray's edge is never dashed, because dashed means GHOSTED.
@@ -77,7 +70,6 @@ is wrong.
 
 - The database is outside the repository in production (`/var/lib/crm-jobs/db.sqlite3`), and
   `./db.sqlite3`, which git ignores, locally. Never commit one.
-- SQLite runs with WAL, `synchronous=NORMAL` and `transaction_mode=IMMEDIATE`.
 - Secrets come from the environment, never from the repository. A committed Caddyfile holds a
   placeholder hash.
 - Check that a backup restores before a change that could lose data.
