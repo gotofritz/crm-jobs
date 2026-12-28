@@ -26,4 +26,4 @@
 
 ## 5. Documents
 
-- [ ] 5.1 Update `AGENTS.md`, `README.md` and `docs/design.md`
+- [ ] 5.1 Update `AGENTS.md` and `README.md`

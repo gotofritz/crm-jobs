@@ -1,4 +1,4 @@
-"""Domain model for the jobs CRM — see docs/design.md, "Data model".
+"""Domain model for the jobs CRM.
 
 The model layer knows that a step has a state and that a state belongs to a
 group. It never knows what any of that looks like: colour lives in CSS.

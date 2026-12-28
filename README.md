@@ -146,9 +146,8 @@ that never reports.
 
 See [AGENTS.md](./AGENTS.md) for project workflow, code standards, and branching.
 
-What the app does is in [openspec/specs/](./openspec/specs/), what is planned in
-[openspec/changes/](./openspec/changes/), and the reasons for its design in
-[docs/design.md](./docs/design.md).
+What the app does is in [openspec/specs/](./openspec/specs/), and what is planned in
+[openspec/changes/](./openspec/changes/).
 
 ## License
 
