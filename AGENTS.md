@@ -113,8 +113,5 @@ def test_choosing_the_same_state_changes_nothing(...) -> None:
 - Coverage must be at least 95% (`make test-cov`, part of `make qa`). `make qa` also runs
   Django's `check --deploy`, which must be clean.
 - PR titles are at most 50 characters.
-- frip manages `mk/`, `infra/` except `main.tf` and `imports.tf`, and the workflows
-  `audit-python.yml`, `pr-title.yml` and `terraform.yml`: don't edit them here. This
-  repository's own make targets go in `Makefile`.
 - The repository's settings are in `infra/main.tf` (Terraform): change them there, not on
   GitHub. A PR that touches it gets a plan, and the merge to `main` applies it.
