@@ -27,7 +27,7 @@ PostgreSQL, login in Django.
 - **Caddy with `basic_auth`.** One shared password over TLS, no logout and no log of who did what:
   enough for one user, and no code. Another gate later changes the `Caddyfile` only.
 - **`git pull`, not an image.** A checkout is already a complete deployment.
-- **A second workflow, not a job in `ci.yml`.** A failed deployment then says nothing about the
+- **A second workflow, not a job in `ci-python.yml`.** A failed deployment then says nothing about the
   tests. A `needs:` does not reach across workflows, so it starts on `workflow_run`, when `CI` has
   succeeded on `main`.
 - **The steps**: `git pull --ff-only`, `uv sync --frozen`, `migrate`, `collectstatic`, restart. With

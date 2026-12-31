@@ -122,7 +122,7 @@ repository cannot reach production.
 
 The GitHub settings are Terraform in `infra/`: squash merges only, branches
 deleted once merged, secret scanning and push protection, a `main` that changes
-only through a pull request whose `qa (3.14)` and `Conventional Commit title`
+only through a pull request whose `Python checks` and `Conventional Commit title`
 checks pass, and no `claude/…` branches. Change a setting there, not on GitHub.
 
 The `Terraform` workflow plans every pull request that touches `infra/`, with the
@@ -138,9 +138,8 @@ To plan from your machine against the same state, run `terraform login` once, se
 `GITHUB_TOKEN`, `TF_CLOUD_ORGANIZATION` and `TF_WORKSPACE`, then `make infra`. It
 applies only if you answer `yes`.
 
-After any change that renames a check job in `ci.yml` or `pr-title.yml`, update
-`required_checks` in `infra/main.tf` to match, or pull requests wait for a check
-that never reports.
+The checks of the shared workflows are required by themselves. A check job of this
+repository's own goes in `required_checks` in `infra/main.tf`, by its name.
 
 ## Development
 
