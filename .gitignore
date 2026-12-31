@@ -1,22 +1,48 @@
-.venv
+# frip:begin tooling/gitignore
+# macOS and editors
+.DS_Store
+.idea/
+*.swp
+# Secrets and local settings
+.env
+.envrc
+.claude/settings.local.json
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+badge-out/
+# JavaScript
+node_modules/
+*.tsbuildinfo
+.eslintcache
+# Go
+*.coverprofile
+go.work
+go.work.sum
+# Swift
+.build/
+.swiftpm/
+xcuserdata/
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+# frip:end tooling/gitignore
+
 # db.sqlite3, demo.sqlite3, and the -wal/-shm files WAL mode writes beside them
 *.sqlite3
 *.sqlite3-*
-*.pyc
-__pycache__/
-*.egg-info/
 dist/
-.pytest_cache/
-.ruff_cache/
 .python-version
-.coverage
 coverage/
-htmlcov/
 main.py
 .tailwind/
 staticfiles/
-#
-# Terraform (infra/): local state and provider cache (the lock file is committed)
-infra/.terraform/
-infra/*.tfstate
-infra/*.tfstate.*
