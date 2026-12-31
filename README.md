@@ -1,6 +1,6 @@
 # CRM Jobs
 
-![Coverage](https://raw.githubusercontent.com/gotofritz/crm-jobs/badges/crm-jobs/coverage.svg)
+![Coverage](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fgotofritz%2Fcrm-jobs%2Fmain%2FMakefile&search=COVERAGE_MIN%20%3A%3D%20(%5Cd%2B)&replace=%E2%89%A5%20%241%25&label=coverage&color=brightgreen)
 
 Self-hosted job application tracker. Django + HTMX, SQLite, no SPA.
 

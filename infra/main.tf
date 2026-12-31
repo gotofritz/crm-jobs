@@ -9,10 +9,9 @@ module "crm-jobs" {
 
   has_projects = true
 
-  # The checks a pull request waits for, by job name. Rename a job here too, or
-  # a pull request waits for a check that never reports.
+  # The checks a pull request waits for, by job name, besides those of the shared
+  # workflows, which the module adds. "Python checks" is named until ci-python.yml is on main.
   required_checks = [
-    "qa (3.14)",
-    "Conventional Commit title",
+    "Python checks",
   ]
 }
