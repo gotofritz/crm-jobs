@@ -18,7 +18,7 @@ def client() -> Client:
 
 
 @pytest.fixture
-def lead(db: None) -> Lead:  # noqa: ARG001
+def lead(db: None) -> Lead:
     """A source already on the page."""
     return Lead.objects.create(
         name="Example board", url="https://example.com/jobs", notes="Check Mondays"
