@@ -8,6 +8,7 @@ repository.
 @.agents/rules/openspec.md
 @.agents/rules/python.md
 @.agents/rules/django.md
+@.agents/rules/htmx.md
 
 ## Architecture
 
