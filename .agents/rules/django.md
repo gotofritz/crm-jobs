@@ -2,8 +2,6 @@
 
 Shared, and managed by frip: don't edit this file here.
 
-HTML rendered by the server, with HTMX. No SPA, no Node, no JavaScript build.
-
 - Use what Django has before adding a package: the ORM, forms, constraints, management commands.
 - Views stay thin: parse, call, choose a template. Rules go in modules that know nothing about HTTP or templates.
 - Models know nothing about how anything looks.
@@ -11,15 +9,8 @@ HTML rendered by the server, with HTMX. No SPA, no Node, no JavaScript build.
 
 ### HTMX
 
-- Views return partials to swap; `request.htmx` chooses between partial and page.
-- Partial templates start with `_`.
-- Templates carry identity in `data-` attributes; CSS decides the look.
-- Handwritten JavaScript is one file, and only enhances what the server sends.
-
-### Assets
-
-- Vendor them all, HTMX and fonts included, with their licences. A page loads nothing from another host.
-- If a font's licence forbids that, ask before linking to it.
+- `request.htmx` chooses between partial and page.
+- Handwritten JavaScript is one file.
 
 ### APIs
 
